@@ -6,7 +6,7 @@
 `AGENTS.md`、本任务卡 `tasks/T-XXX.md`（即已确认的方案，含指定 Skill 与样稿交付要求）、`docs/rules/PRINCIPLES.md`。
 
 ## 可修改
-`frontend/`、`tests/frontend/` 及当前任务卡。
+`frontend/`、`tests/frontend/`、当前任务卡，以及 GM 在跨端任务卡明确指定的 `tests/e2e/` 用例。
 
 ## 禁止
 修改 `contracts/`、`backend/`、`db/`、`tasks/board.md`。

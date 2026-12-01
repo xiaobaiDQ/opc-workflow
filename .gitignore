@@ -19,8 +19,9 @@ out/
 coverage/
 *.tsbuildinfo
 
-# 本地嵌套工作树（严禁误提交）
+# 本地嵌套工作树与代码图谱派生索引（严禁误提交）
 .worktrees/
+.codegraph/
 
 # 日志与临时文件
 *.log

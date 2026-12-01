@@ -7,7 +7,7 @@
  * 退出码：0 = 核验通过；1 = 核验失败。
  */
 
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import path from "node:path";
 
 function git(args, cwd) {
@@ -81,15 +81,26 @@ try {
   errors.push(`无法读取 git worktree list：${err.message}`);
 }
 
-// 2. 核对 .gitignore 显式忽略 .worktrees/<任务名>
+// 2. 核对 .gitignore 显式忽略 .worktrees/<任务名>（区分 exit 1 未忽略 vs Git 执行故障）
 const checkRel = targetName ? `.worktrees/${targetName}` : ".worktrees/sample";
-try {
-  const ignored = git(["check-ignore", "-v", checkRel], mainRepoRoot);
-  if (!ignored) {
-    errors.push(`.gitignore 未忽略 ${checkRel}`);
+const ignoreRes = spawnSync("git", ["check-ignore", "-v", checkRel], {
+  cwd: mainRepoRoot,
+  encoding: "utf8",
+  stdio: ["ignore", "pipe", "pipe"],
+});
+if (ignoreRes.error) {
+  errors.push(`git check-ignore 无法执行：${ignoreRes.error.message}`);
+} else if (ignoreRes.status === 0) {
+  if (!ignoreRes.stdout.trim()) {
+    errors.push(`git check-ignore 返回 0 但输出为空：${checkRel}`);
   }
-} catch {
+} else if (ignoreRes.status === 1) {
   errors.push(`.gitignore 未忽略 ${checkRel}（请在主仓库 .gitignore 添加 .worktrees/）`);
+} else {
+  const stderr = (ignoreRes.stderr || "").trim();
+  errors.push(
+    `git check-ignore 执行失败（退出码 ${ignoreRes.status ?? "unknown"}）${stderr ? `：${stderr}` : ""}`
+  );
 }
 
 if (errors.length > 0) {
