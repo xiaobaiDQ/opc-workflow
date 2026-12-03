@@ -1,6 +1,6 @@
 # OPC 多 Agent 工作流模板（Orca 多执行器版）
 
-一人公司（OPC）+ 一支按需调度的 AI 团队：**GM（总经理）、Architect（架构）、QA（独立审查官）、Backend（后端含 DB）、Frontend（前端）、Helper（小伙计 — L3 杂活与只读探路）**，另配选配上游 **PM（产品经理）** 与选配专科 **Embedded（嵌入式）/ Blender3D（3D 建模）**。
+一人公司（OPC）+ 一支按需调度的 AI 团队：**GM（总经理）、Architect（架构）、QA（独立审查官）、Backend（后端含 DB）、Frontend（前端）、Helper（小伙计 — L3 杂活与只读探路）**，另配选配上游 **PM（产品经理）**、选配 **Designer（UI/视觉设计师）** 与选配专科 **Embedded（嵌入式）/ Blender3D（3D 建模）**。
 
 > **所有规则只在 [AGENTS.md](AGENTS.md) 定义**（风险分级、授权、熔断、缺陷修复、红线、验证分层、高危/禁改）。本文件只讲怎么用，不重复规则。
 
@@ -21,7 +21,7 @@
 ## 目录
 ```text
 AGENTS.md / CLAUDE.md     总规则（唯一权威出处）
-roles/                    9 份角色说明书（gm / architect / backend / frontend / qa / helper，及选配 pm / embedded / blender3d）
+roles/                    10 份角色说明书（gm / architect / backend / frontend / qa / helper，及选配 pm / designer / embedded / blender3d）
 docs/PRD.md               产品需求（写完跑 prd-check 校验格式）
 docs/research/            需求挖掘、竞品对比与数据复盘（选配 PM 维护）
 docs/MODELS.md            L1/L2/L3 → 各执行器实际可用模型或 Orca Bot 映射

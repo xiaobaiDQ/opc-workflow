@@ -8,6 +8,7 @@
 | 内容 | 文件 | 维护者 |
 |---|---|---|
 | 产品需求 / 调研 *(选配 PM)* | `docs/PRD.md` / `docs/research/` | PM / GM（小项目 GM 兼任） |
+| 视觉设计规范与高保真稿 *(选配 Designer)* | `docs/DESIGN.md` / `docs/design/` | Designer（修改须老板拍板；小项目 GM/老板维护） |
 | 任务总表 | `tasks/board.md` | **仅 GM 可改** |
 | 单任务（方案、进展、审查） | `tasks/T-XXX.md` | GM 创建，执行角色与 QA 追加 |
 | 模型映射 / Skill 总表 / Bot 规范 | `docs/MODELS.md`、`docs/SKILLS.md`、`docs/ORCA-BOTS.md` | GM |
@@ -21,7 +22,7 @@
 ## 2. 模型档位（具体模型见 `docs/MODELS.md`，不得凭记忆编模型名）
 | 档位 | 用途 |
 |---|---|
-| L1 `tier-1-reasoning` | GM、PM（选配上游）、Architect、红灯方案、QA 核心审查、疑难 Bug |
+| L1 `tier-1-reasoning` | GM、PM（选配上游）、Designer（选配 UI 视觉设计，需看图强模型）、Architect、红灯方案、QA 核心审查、疑难 Bug |
 | L2 `tier-2-coding` | Backend / Frontend / 专科角色按已确认的任务卡实现 |
 | L3 `tier-3-fast` | 文案样式微调、Mock 数据、格式修复、机械重构、快速只读检索 |
 
@@ -110,4 +111,4 @@ do-not-edit: [node_modules/, dist/, build/, <生成的 API 客户端目录>, .en
 `quick`/`check` 按等级真实通过 + 逐条满足任务卡验收标准 + 任务卡改 `review`。**提交信息一律用中文**：有卡格式 `[T-XXX] <roles/下英文角色名>: <做了什么>`；绿灯免卡格式 `新增/修复/优化/文档/规则: <做了什么>`，按类型归纳不逐文件罗列。
 - **交卷前实测铁律**：宣称完成前，按验收项本身在**最终改动后的版本与环境**做**直接实测**，逐条绑定**版本/提交、入口或环境、实际结果**，按 **`已通过` / `实测失败` / `未验证`** 如实记录（严禁用容器 `healthy`、单测通过或口头汇报等间接指标替代用户路径实测；版本/配置/入口变化时重跑受影响项；绿灯免卡按最小验证处理）。
   - **从接收方起点验收**：用拟交付的同一入口或产物，在接收方具备或等效的权限、环境与初始状态下走通关键操作并附必要前置条件；走不通或条件无法复现则如实记 `实测失败` / `未验证`。
-- **视觉与交互审查（角色细则）**：前端三档视觉验证与 1~2 轮截图止损见 `roles/frontend.md`；3D 方案先行与止损见 `roles/blender3d.md`。
+- **视觉与交互审查（角色细则）**：设计规范与高保真设计稿见 `docs/DESIGN.md` 与 `roles/designer.md`；前端按确认稿实现、三档视觉核验与 1~2 轮止损见 `roles/frontend.md`；3D 方案先行与止损见 `roles/blender3d.md`。
