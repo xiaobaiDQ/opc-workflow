@@ -10,7 +10,7 @@
 | 产品需求 / 调研 *(选配 PM)* | `docs/PRD.md` / `docs/research/` | PM / GM（小项目 GM 兼任） |
 | 任务总表 | `tasks/board.md` | **仅 GM 可改** |
 | 单任务（方案、进展、审查） | `tasks/T-XXX.md` | GM 创建，执行角色与 QA 追加 |
-| 模型映射 / Skill 总表 / Bot 规范 | `docs/MODELS.md`、`docs/SKILLS.md`、`docs/ORCA-BOTS.md` | GM（`ORCA-BOTS.md` 可由 Evolver 提案） |
+| 模型映射 / Skill 总表 / Bot 规范 | `docs/MODELS.md`、`docs/SKILLS.md`、`docs/ORCA-BOTS.md` | GM |
 | 技术栈与 ADR | `docs/STACK.md` | 架构（ADR 覆盖 `RESEARCH.md` 中的 `docs/decisions.md`） |
 | 接口契约 / 迁移 / 跨端 E2E | `contracts/openapi.yaml` / `db/migrations/` / `tests/e2e/` | 架构 / 后端 / 由 GM 在任务卡指定维护者 |
 | 会话交接 / 硬件真相源 *(选配)* | `docs/HANDOVER.md` / `docs/hardware/` | GM / 老板提供（嵌入式只读） |
@@ -21,7 +21,7 @@
 ## 2. 模型档位（具体模型见 `docs/MODELS.md`，不得凭记忆编模型名）
 | 档位 | 用途 |
 |---|---|
-| L1 `tier-1-reasoning` | GM、PM（选配上游）、Architect、Evolver（旁路复盘与 Skill 提炼）、红灯方案、QA 核心审查、疑难 Bug |
+| L1 `tier-1-reasoning` | GM、PM（选配上游）、Architect、红灯方案、QA 核心审查、疑难 Bug |
 | L2 `tier-2-coding` | Backend / Frontend / 专科角色按已确认的任务卡实现 |
 | L3 `tier-3-fast` | 文案样式微调、Mock 数据、格式修复、机械重构、快速只读检索 |
 
@@ -73,7 +73,7 @@ Unix/Git Bash/WSL 用 `make`，Windows PowerShell 用 `./scripts/run.ps1 <comman
 
 编码途中只跑 `quick`；**没跑过 `quick` 的改动不算完成**（脚手架前纯文档改动由 GM 查 diff 与引用代替）。命令未配置时必须失败，**严禁假通过**；跑不通就停下报告，不得换“差不多”的命令。
 
-- **确定性脚本优先**：已有脚本直接调用，禁止临场手拼长命令；同类检查/指令**出现 ≥ 2 次**或属客观必过门禁且输入输出稳定时，提醒架构师/进化官封装脚本并同步接入 `Makefile` 与 `scripts/run.ps1`（无交互、退出码明确、不替老板做主观拍板）。
+- **确定性脚本优先**：已有脚本直接调用，禁止临场手拼长命令；同类检查/指令**出现 ≥ 2 次**或属客观必过门禁且输入输出稳定时，提醒架构师（或 GM）封装脚本并同步接入 `Makefile` 与 `scripts/run.ps1`（无交互、退出码明确、不替老板做主观拍板）。
 - **分批执行**：单行为可一批完成；多独立行为按交付物、依赖与模型能力分批推进，每批只读相关代码，跑 `quick` 并实测本批目标、在任务卡第 5 节留一行检查点后自动进入下一批；失败按第 6 节熔断。
 
 ```yaml
