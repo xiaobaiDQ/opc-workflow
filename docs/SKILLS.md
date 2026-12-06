@@ -9,6 +9,7 @@
 |---|---|---|---|---|---|---|---|
 | grill-me | `skills/grill-me/SKILL.md` | PM / GM | 新项目、新功能、关键选型或存在会改变目标/交付物/架构/验收标准的未定项时，**主动**按原版逐层追问直到达成共识（明确绿灯小修/单点查询/已有确认答案不触发） | `mattpocock/skills` 固定 `bbadaa6`（MIT，原版无删改） | 配套 `skills/grilling/SKILL.md` | 待实测（原版替换） | 试用中 |
 | grilling | `skills/grilling/SKILL.md` | PM / GM | `grill-me` 调用的核心提问协议（先查事实、按依赖动态追问、仅暂缓依赖待查事实的问题、共识前不派实现） | `mattpocock/skills` 固定 `bbadaa6`（MIT，原版无删改） | 无外部依赖 | 待实测（原版替换） | 试用中 |
+| exploded-view-web | `skills/exploded-view-web/SKILL.md` | 3D建模工程师 / 前端工程师 | 将已分件静态 GLB 转为交互式 Web 3D 爆炸视图（0–100% 爆炸、中文模块点选高亮、视角复位、静态 PNG 降级）；默认使用通用 12 零件 starter，需确认模块映射、材质保留、爆炸位移坐标空间与实物公差边界 | `https://github.com/xianlinyi/exploded-view-web` @ `5a180f76c99f15b80cc8ccb443b90f9346cd4c36`（MIT / CC BY 分层归属见 `references/NOTICE.md`） | Python 3 + Node.js / npm（前端构建） | `cat_seet` v2 独立复核 17/17 + Chromium 桌面/手机 + PNG 降级全绿（`validate_bundle.py` 与 `test_tools.py` 5/5 通过） | 启用 |
 
 > 状态说明：`试用中`（刚装入，待真实任务验证实效）→ `启用`（已验证产出符合预期） / `弃用`（效果不佳或干扰流程，清理移除）。
 
