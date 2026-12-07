@@ -88,6 +88,6 @@ Orca 里 GM 用 `orca orchestration send --to "bot:<名>"` 派活时：不带 `-
 同一个 Orca Bot 在所有项目间共享同一份 `MEMORY.md`，因此所有 Bot 统一遵守 4 条通用规则：
 1. **总目录只放偏好与已有索引**：每个 Bot 的 `MEMORY.md` 只保存跨项目偏好，以及已有项目笔记的索引（如 `- <项目标识> → memory/<项目标识>.md`）；移除或替换旧事实须用 `orca bot memory forget --fact "<原文>"`，避免被 Orca 自动写回。
 2. **按目标仓库选抽屉**：每次派单由 GM 写明目标仓库；Bot 按仓库对应的稳定项目标识选择 `memory/<项目标识>.md`（同一仓库的不同 Worktree 共用该标识）；归属不清时先核对，不根据上次任务猜测。
-3. **按需建档、不囤流水账**：首次有可复用经验时才创建 `memory/<项目标识>.md` 并登记索引（空项目不预填）；任务进度留在任务卡，长期笔记只记下次仍有用的经验。
+3. **按需建档、分流沉淀（老板说“记住这个坑”时按 3 档落盘）**：① **跨项目通用规矩/偏好**记入 `MEMORY.md`（每轮自动注入）；② **单项目硬坑/易回归红线**直接写入该项目仓库文档（`AGENTS.md` / `docs/DESIGN.md` / `docs/STACK.md` / `roles/*.md`）或补成回归测试/脚本（开工必读、换模型不丢，绝不只放抽屉）；③ **单项目零散经验**首次可复用时才建 `memory/<项目标识>.md` 并登记索引，进对应项目时主动读取。
 4. **按问题类型找权威出处**：发生冲突时，实际行为查代码和测试，权限与流程查 `AGENTS.md`，需求与验收查 PRD 和任务卡，再修正旧记忆。
 5. **定期确定性体检（防后台自动记忆污染）**：切去开新项目或每完成一个里程碑时，运行 `make memory-check`（Windows：`./scripts/run.ps1 memory-check`，即 `node scripts/check-bot-memory.mjs`）只读扫描全机 `~/.orca/bots/*/MEMORY.md`；发现被误写入公共记忆的单项目流水账时，先归档有价值经验到对应 `memory/<项目标识>.md`，再用 `orca bot memory forget --bot "<名>" --fact "<原文>"` 清理。
