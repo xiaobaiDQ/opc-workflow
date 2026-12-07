@@ -3,7 +3,7 @@
 #       修改任何命令时必须【同时】修改两个文件。分层定义见 AGENTS.md 第 5 节。
 # Windows PowerShell 若无 make，请直接运行: ./scripts/run.ps1 <target>
 
-.PHONY: worktree-init worktree-check setup dev quick test lint retest contract-check prd-check check db-migrate
+.PHONY: worktree-init worktree-check memory-check setup dev quick test lint retest contract-check prd-check check db-migrate
 
 # 新 Worktree 初始化：先准备 .env；脚手架完成前（无 .scaffold-ready 标记）只提示、不安装依赖。
 worktree-init:
@@ -12,6 +12,9 @@ worktree-init:
 
 worktree-check:
 	node scripts/check-worktree.mjs $(NAME)
+
+memory-check:
+	node scripts/check-bot-memory.mjs
 
 setup:
 	@echo "TODO(architect in T-001): 配置依赖安装命令，例如 pnpm install"

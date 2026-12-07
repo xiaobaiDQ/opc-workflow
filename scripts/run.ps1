@@ -1,6 +1,6 @@
 ﻿param(
     [Parameter(Mandatory=$true, Position=0)]
-    [ValidateSet("worktree-init", "worktree-check", "setup", "dev", "quick", "test", "lint", "retest", "contract-check", "prd-check", "db-migrate", "check")]
+    [ValidateSet("worktree-init", "worktree-check", "memory-check", "setup", "dev", "quick", "test", "lint", "retest", "contract-check", "prd-check", "db-migrate", "check")]
     [string]$Target,
     [Parameter(Mandatory=$false, Position=1)]
     [string]$Name = ""
@@ -28,6 +28,11 @@ function Invoke-WorktreeCheck {
     } else {
         node scripts/check-worktree.mjs $Name
     }
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
+function Invoke-MemoryCheck {
+    node scripts/check-bot-memory.mjs
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
@@ -81,6 +86,7 @@ function Invoke-DbMigrate {
 switch ($Target) {
     "worktree-init"  { Invoke-WorktreeInit }
     "worktree-check" { Invoke-WorktreeCheck }
+    "memory-check"   { Invoke-MemoryCheck }
     "setup"          { Invoke-Setup }
     "dev"            { Invoke-Dev }
     "quick"          { Invoke-Quick }

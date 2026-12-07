@@ -90,3 +90,4 @@ Orca 里 GM 用 `orca orchestration send --to "bot:<名>"` 派活时：不带 `-
 2. **按目标仓库选抽屉**：每次派单由 GM 写明目标仓库；Bot 按仓库对应的稳定项目标识选择 `memory/<项目标识>.md`（同一仓库的不同 Worktree 共用该标识）；归属不清时先核对，不根据上次任务猜测。
 3. **按需建档、不囤流水账**：首次有可复用经验时才创建 `memory/<项目标识>.md` 并登记索引（空项目不预填）；任务进度留在任务卡，长期笔记只记下次仍有用的经验。
 4. **按问题类型找权威出处**：发生冲突时，实际行为查代码和测试，权限与流程查 `AGENTS.md`，需求与验收查 PRD 和任务卡，再修正旧记忆。
+5. **定期确定性体检（防后台自动记忆污染）**：切去开新项目或每完成一个里程碑时，运行 `make memory-check`（Windows：`./scripts/run.ps1 memory-check`，即 `node scripts/check-bot-memory.mjs`）只读扫描全机 `~/.orca/bots/*/MEMORY.md`；发现被误写入公共记忆的单项目流水账时，先归档有价值经验到对应 `memory/<项目标识>.md`，再用 `orca bot memory forget --bot "<名>" --fact "<原文>"` 清理。
