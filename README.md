@@ -40,3 +40,7 @@ scripts/check-worktree.mjs   Worktree 路径与 .gitignore 核验（worktree-che
 scripts/sync-rules.ps1    从规范库同步 docs/rules/ 快照
 .env.example              多 Worktree 环境变量示例
 ```
+
+## zq 八人团队
+
+在 Windows 上建好 OPC总经理、产品经理、UI/UX、架构师、前端工程师、后端工程师、独立审查官和小伙计后，从母版根目录运行 `./scripts/connect-team.ps1` 预览；加 `-Apply` 将岗位路由写入活动 Bot 的 SOUL.md。按活动 ID 匹配，可重复运行；保留既有模型、记忆与会话。工作流可按需走 GM → 产品经理 → GM → UI/UX → GM → 实现 → 独立验收。技能库支持位于母版内或母版同级，亦可用 -Library 指定。
