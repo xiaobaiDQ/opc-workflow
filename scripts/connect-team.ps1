@@ -1,4 +1,4 @@
-param([string]$Library, [switch]$Apply)
+﻿param([string]$Library, [switch]$Apply)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 if (!$Library) {
@@ -11,7 +11,7 @@ $bots = (& $cli bot list --json | ConvertFrom-Json).result.bots
 if ($LASTEXITCODE -ne 0 -or !$bots) { throw 'Orca roster unavailable.' }
 $routes = [ordered]@{
     'OPC总经理' = @('gm','to-tickets/SKILL.md','需求范围或优先级交产品经理；页面和交互方案交 UI/UX；经确认后派工程师实现，交独立审查官验收。通过 Orca 具名派单并核验回执。')
-    '产品经理' = @('pm','prioritization-frameworks/SKILL.md','从用户问题、证据和约束明确 MVP 与范围外事项，交付用户可验证的验收条件；交 GM 转派 UI/UX。')
+    '产品经理' = @('pm','prioritization-frameworks/SKILL.md','从用户问题、证据和约束明确 MVP 与范围外事项，交付用户可验证的验收条件；未确认的重试次数、禁用策略和收费等阈值标为建议，交 GM 确认并转派 UI/UX。')
     'UI/UX' = @('designer','ui-ux-pro-max/src/ui-ux-pro-max/SKILL.md','读取已确认需求和现有设计语言；交付主流程、加载/空/失败/成功状态、键盘与焦点行为及可操作样稿，回 GM。视觉实现参考 frontend-design/SKILL.md。')
     '架构师' = @('architect','codebase-design/SKILL.md','高影响方案写下取舍与回滚条件。陌生仓库可用 floorplan/skills/floorplan/SKILL.md 查入口和调用关系。')
     '后端工程师' = @('backend','diagnosing-bugs/SKILL.md','返工先区分可能根因；用 tdd/SKILL.md 留下同一用例的修前修后证据。')
