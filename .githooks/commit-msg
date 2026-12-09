@@ -1,0 +1,8 @@
+#!/bin/sh
+# 提交信息格式（AGENTS.md 第 9 节）：[T-XXX] <角色>: <做了什么>  或  新增/修复/优化/文档/规则/移除/清理: <做了什么>
+first=$(head -n 1 "$1")
+echo "$first" | grep -qE '^(\[[TM]-[0-9]+\] [a-z0-9-]+: .+|(新增|修复|优化|文档|规则|移除|清理|替换|看板): .+|Merge .+|Revert .+|(fixup|squash)! .+)$' && exit 0
+echo "[OPC commit-msg] 提交信息格式不符：$first" >&2
+echo "  有卡：[T-012] backend: 新增登录接口" >&2
+echo "  免卡：修复/新增/优化/文档/规则/移除/清理/看板: <做了什么>" >&2
+exit 1

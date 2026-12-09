@@ -1,6 +1,6 @@
 ﻿param(
     [Parameter(Mandatory=$true, Position=0)]
-    [ValidateSet("worktree-init", "worktree-check", "memory-check", "setup", "dev", "quick", "test", "lint", "retest", "contract-check", "prd-check", "db-migrate", "check")]
+    [ValidateSet("hooks-install", "tasks-check", "worktree-init", "worktree-check", "memory-check", "setup", "dev", "quick", "test", "lint", "retest", "contract-check", "prd-check", "db-migrate", "check")]
     [string]$Target,
     [Parameter(Mandatory=$false, Position=1)]
     [string]$Name = ""
@@ -20,6 +20,15 @@ function Invoke-WorktreeInit {
     } else {
         Write-Host "[skip] 脚手架尚未完成(无 .scaffold-ready)，跳过依赖安装。T-001 完成时由 architect 创建该标记。"
     }
+}
+
+function Invoke-HooksInstall {
+    git config core.hooksPath .githooks
+}
+
+function Invoke-TasksCheck {
+    if ([string]::IsNullOrWhiteSpace($Name)) { node scripts/check-tasks.mjs . } else { node scripts/check-tasks.mjs . $Name }
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
 function Invoke-WorktreeCheck {
@@ -84,7 +93,9 @@ function Invoke-DbMigrate {
 }
 
 switch ($Target) {
-    "worktree-init"  { Invoke-WorktreeInit }
+    "hooks-install"  { Invoke-HooksInstall }
+    "tasks-check"    { Invoke-TasksCheck }
+    "worktree-init"  { Invoke-HooksInstall; Invoke-WorktreeInit }
     "worktree-check" { Invoke-WorktreeCheck }
     "memory-check"   { Invoke-MemoryCheck }
     "setup"          { Invoke-Setup }

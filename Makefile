@@ -3,10 +3,18 @@
 #       修改任何命令时必须【同时】修改两个文件。分层定义见 AGENTS.md 第 5 节。
 # Windows PowerShell 若无 make，请直接运行: ./scripts/run.ps1 <target>
 
-.PHONY: worktree-init worktree-check memory-check setup dev quick test lint retest contract-check prd-check check db-migrate
+.PHONY: hooks-install tasks-check worktree-init worktree-check memory-check setup dev quick test lint retest contract-check prd-check check db-migrate
 
 # 新 Worktree 初始化：先准备 .env；脚手架完成前（无 .scaffold-ready 标记）只提示、不安装依赖。
-worktree-init:
+# 启用 .githooks 提交门禁（禁直提主分支/禁 .env/提交信息格式/看板仅 GM/任务卡一致性）。
+hooks-install:
+	git config core.hooksPath .githooks
+
+# 任务卡与看板一致性：done 不得留未验证；看板状态须与卡片一致（GM 用 ARGS=--fix 以卡片为准同步看板）。
+tasks-check:
+	node scripts/check-tasks.mjs . $(ARGS)
+
+worktree-init: hooks-install
 	@if [ ! -f .env ] && [ -f .env.example ]; then cp .env.example .env && echo "Created .env from .env.example"; fi
 	@if [ -f .scaffold-ready ]; then $(MAKE) setup; else echo "[skip] 脚手架尚未完成(无 .scaffold-ready)，跳过依赖安装。T-001 完成时由 architect 创建该标记。"; fi
 
