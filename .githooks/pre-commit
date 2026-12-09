@@ -5,7 +5,7 @@ main=$(git config opc.mainBranch || echo main)
 branch=$(git symbolic-ref --short -q HEAD)
 files=$(git -c core.quotepath=off diff --cached --name-only --diff-filter=ACMR)
 # 合并提交与仓库首个提交不受主分支限制
-{ [ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ] || ! git rev-parse -q --verify HEAD >/dev/null; } && merging=1 || merging=0
+{ [ -n "$OPC_MERGE" ] || [ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ] || ! git rev-parse -q --verify HEAD >/dev/null; } && merging=1 || merging=0
 fail() { echo "[OPC pre-commit] $1" >&2; exit 1; }
 
 # 1. 禁止提交 .env（.env.example 除外）
@@ -24,9 +24,10 @@ if [ "$branch" != "$main" ] && echo "$files" | grep -qx 'tasks/board.md'; then
   fail "tasks/board.md 只能由 GM 在 $main 上修改；进展请写入自己的任务卡。"
 fi
 
-# 4. 改了任务卡时检查：done 不得留未验证；主分支上再核对看板与卡片状态一致
-if echo "$files" | grep -q '^tasks/'; then
-  [ "$branch" = "$main" ] && scope="" || scope="--cards-only"
-  node scripts/check-tasks.mjs . $scope || fail "任务卡/看板检查未通过（见上）。GM 可运行 node scripts/check-tasks.mjs --fix 以卡片为准同步看板。"
+# 4. 检查即将提交的版本（暂存区）：改了任务卡或正在合并时，done 不得留未验证；主分支上再核对看板
+if [ $merging = 1 ] || echo "$files" | grep -q '^tasks/'; then
+  # 合并时只查卡片（看板由 GM 合并后 --fix 同步，避免互锁）；主分支普通提交再核对看板
+  [ "$branch" = "$main" ] && [ $merging = 0 ] && scope="" || scope="--cards-only"
+  [ -d tasks ] && { node scripts/check-tasks.mjs . --staged $scope || fail "任务卡/看板检查未通过（见上，检查的是暂存区版本）。GM 可在工作区运行 node scripts/check-tasks.mjs --fix 同步看板后重新 git add。"; }
 fi
 exit 0
