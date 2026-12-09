@@ -1,0 +1,4 @@
+#!/bin/sh
+# 合并门禁：git merge 生成合并提交前，对合并后的最终版本（暂存区）跑与 pre-commit 相同的检查。
+# 快进合并不会触发钩子，合入主分支请用 git merge --no-ff。
+OPC_MERGE=1 exec "$(dirname "$0")/pre-commit"
