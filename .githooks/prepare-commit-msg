@@ -1,0 +1,13 @@
+#!/bin/sh
+# 送审即冻结：卡片为 review 的分支禁止 amend（会改写被审提交）。--no-verify 不跳过本钩子；紧急解冻须老板同意：OPC_UNFREEZE=1
+. "$(dirname "$0")/_opc-lib.sh"
+[ "$2" = commit ] || exit 0
+[ "$(git rev-parse -q --verify "$3" 2>/dev/null)" = "$(git rev-parse -q --verify HEAD 2>/dev/null)" ] || exit 0
+branch=$(git symbolic-ref --short -q HEAD)
+[ -n "$branch" ] && [ "$branch" != "$(opc_main)" ] || exit 0
+task=$(opc_task_of "$branch")
+if [ -n "$task" ] && opc_frozen HEAD "$task"; then
+  echo "[OPC 冻结] $branch 的 $task 处于 review，禁止 amend 改写被审提交（AGENTS.md 第 3 节）。打回后把卡片改回 doing，再追加新提交。" >&2
+  exit 1
+fi
+exit 0

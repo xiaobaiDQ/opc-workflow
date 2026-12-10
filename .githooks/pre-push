@@ -1,0 +1,18 @@
+#!/bin/sh
+# 送审即冻结：禁止强推（非快进）卡片为 review 的分支。紧急解冻须老板同意：OPC_UNFREEZE=1
+. "$(dirname "$0")/_opc-lib.sh"
+zero=0000000000000000000000000000000000000000
+rc=0
+while read -r lref lsha rref rsha; do
+  case "$lsha" in *[!0]*) ;; *) continue ;; esac   # 删除远程分支不在此拦
+  case "$rsha" in *[!0]*) ;; *) continue ;; esac   # 新分支
+  if git cat-file -e "$rsha^{commit}" 2>/dev/null && git merge-base --is-ancestor "$rsha" "$lsha"; then continue; fi
+  b=${rref#refs/heads/}
+  task=$(opc_task_of "$b")
+  [ -n "$task" ] || continue
+  if opc_frozen "$lsha" "$task" || { git cat-file -e "$rsha^{commit}" 2>/dev/null && opc_frozen "$rsha" "$task"; }; then
+    echo "[OPC 冻结] $b 的 $task 处于 review，禁止强推改写历史（AGENTS.md 第 3 节）。" >&2
+    rc=1
+  fi
+done
+exit $rc

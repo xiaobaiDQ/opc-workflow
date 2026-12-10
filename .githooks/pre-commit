@@ -1,7 +1,8 @@
 #!/bin/sh
 # OPC 提交门禁（启用：make hooks-install 或 ./scripts/run.ps1 hooks-install）。
 # 主分支名默认 main，可用 `git config opc.mainBranch <名>` 改。紧急绕过须老板同意：git commit --no-verify
-main=$(git config opc.mainBranch || echo main)
+. "$(dirname "$0")/_opc-lib.sh"
+main=$(opc_main)
 branch=$(git symbolic-ref --short -q HEAD)
 files=$(git -c core.quotepath=off diff --cached --name-only --diff-filter=ACMR)
 # 合并提交与仓库首个提交不受主分支限制
@@ -17,6 +18,21 @@ if [ "$branch" = "$main" ] && [ $merging = 0 ]; then
   bad=$(echo "$files" | grep -vE '^(tasks/[^/]+\.md|docs/(MODELS|PRD|HANDOVER)\.md)$' | grep .)
   [ -n "$bad" ] && fail "禁止直接在 $main 提交业务改动（AGENTS.md 第 4 节），请开分支/Worktree：
 $bad"
+fi
+
+# 2b. 主分支合并前工作区须干净（AGENTS.md 第 4 节写入隔离）：未暂存改动或未跟踪文件多为执行者误写主仓
+if [ "$branch" = "$main" ] && { [ -n "$OPC_MERGE" ] || [ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ]; }; then
+  stray=$(git -c core.quotepath=off status --porcelain --untracked-files=all | grep -E '^(\?\?|.[MD])')
+  [ -n "$stray" ] && fail "主仓工作区不干净，先追查来源再合并（AGENTS.md 第 4 节）：
+$stray"
+fi
+
+# 2c. 送审即冻结（AGENTS.md 第 3 节）：任务卡在 HEAD 为 review 时，分支只允许追加 tasks/ 记录
+task=$(opc_task_of "$branch")
+if [ -n "$branch" ] && [ "$branch" != "$main" ] && [ -n "$task" ] && opc_frozen HEAD "$task"; then
+  code=$(git -c core.quotepath=off diff --cached --name-only | grep -v '^tasks/' | grep .)
+  [ -n "$code" ] && fail "$task 处于 review，分支已冻结，禁止追加代码提交。打回后先把卡片改回 doing 再返工：
+$code"
 fi
 
 # 3. 看板只能由 GM 在主分支改
