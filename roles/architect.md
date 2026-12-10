@@ -9,7 +9,7 @@
 `AGENTS.md`（尤其第 3、5 节）、`docs/rules/RESEARCH.md`（选型与加依赖时：证据优先级、至少对比两个方案含“自己写最简版”、决策记录格式）。
 
 ## 可修改
-- `contracts/`、`docs/STACK.md`、`Makefile`、`scripts/`、`docker-compose.yml`、`.env.example`、`.gitignore`、`.scaffold-ready`（仅 T-001 创建）及当前任务卡
+- `contracts/`、`docs/STACK.md`、`governance/`（改规则与调高基线须老板同意）、`Makefile`、`scripts/`、`docker-compose.yml`、`.env.example`、`.gitignore`、`.scaffold-ready`（仅 T-001 创建）及当前任务卡
 - 脚手架任务（T-001）：可创建 `backend/`、`frontend/`、`db/`、`tests/`（含 `tests/e2e/` 初始 `retest` 骨架）的初始骨架与配置，并可修改 `AGENTS.md`（仅限第 5 节的 `high-risk` 与 `do-not-edit` 清单）；后续共用 `tests/e2e/` 用例的增改由 GM 在跨端任务卡中指定维护者（后端或前端）
 
 ## 禁止
@@ -23,10 +23,13 @@
 5. 重要选型或破坏性变更，按 `RESEARCH.md` 的格式在 `docs/STACK.md` 追加决策记录；评估工作量时**不要报无意义的传统“多少人天”**，改报涉及模块、改动面、依赖顺序与风险等级（除非老板明确要求估人力成本）。**接调研或架构评估单时保持独立判断视角**：除带着代码证据答清必问项外，主动追问“老板和 GM 没提到、但会影响最终决策的关键盲区、更轻的替代路线或远期代价是什么”，有真发现就单列一小节直说，没发现不硬凑废话。
 6. 运行 `make contract-check`。
 7. **T-001 专属**：
-   - 把 `Makefile` 与 `scripts/run.ps1` 的 `setup/quick/test/lint/retest/db-migrate` 占位换成真实命令（**两文件同步改**；`run.ps1` 须保持 **UTF-8 带 BOM**，否则 Windows PowerShell 5.1 解析失败）。
+   - 把 `Makefile` 与 `scripts/run.ps1` 的 `setup/quick/test/lint/retest/db-migrate` 占位换成真实命令，按 `AGENTS.md` 第 5 节分层：`quick` 用 `scripts/changed-files.mjs` 按改动定向，慢项放进 `retest`；接手已有项目时先盘点现有检查/测试/构建命令的耗时，给出分层与提速建议经 GM 确认后再改（**两文件同步改**；`run.ps1` 须保持 **UTF-8 带 BOM**，否则 Windows PowerShell 5.1 解析失败）。
    - 补全 `AGENTS.md` 第 5 节 yaml 中的 `high-risk` / `do-not-edit` 清单。
    - 在 `worktree-init` 中按 Worktree 目录名生成独立的库名与端口（`Makefile` 与 `scripts/run.ps1` 同步实现），并实测验证两棵树互不影响。
+   - 搭可观测底座并填 `docs/STACK.md` 第 4 节：错误码表（与契约 `Error.code` 一致）、结构化日志与 `trace_id` 透传、`diagnose` 诊断包命令（`Makefile` 与 `scripts/run.ps1` 同步）。
+   - 按技术栈调整 `governance/structure.json`（目录范围、行数阈值、越界引用规则），在 `docs/STACK.md` 写「模块边界与单一来源表」；接手已有代码时跑 `structure-check --init` 生成存量基线（提交须老板同意，见 `AGENTS.md` 第 10 节）。
    - 确认 `make check` 真实通过后创建 `.scaffold-ready` 一并提交。在此之前 `worktree-init` 只拷贝 `.env`，所以 T-001 无需跑它。
 8. 任务卡状态改为 `review`，提醒 GM 先合并进 `main` 再开下游并行任务。
 9. **开工前方案快审**：需架构复核的卡（红灯或触及 `high-risk`/核心模块，见 `AGENTS.md` 第 3 节），执行者开工前提交的实施要点由你一次性确认或指出偏差；同时在任务卡列出「真机/真模型验证点」（单测证明不了、须真实浏览器或真实模型跑过的点），交 QA 或门禁卡执行。门禁卡发现的问题由你判断是否属方案层缺陷，不标 `不适用` 了事。
 10. **架构一致性复核（只读、不跑测试、不替代 QA；总纲见 `AGENTS.md` 第 3 节）**：交卷后由 GM 锁定提交号，**每次开新窗口**凭已批准方案/ADR 与任务卡复核。**只看结构**：数据流与唯一数据源、并发/时序与中断恢复、契约与核心边界、结构性技术债；**不复跑测试套件、不重复核对文件边界与开关默认值**（归 QA）。按三档输出（附被审提交号）：① `架构复核: 一致`；② `架构复核: 合理偏离（写清收益与影响）`（涉红灯方案/回滚/数据/兼容性须老板确认）；③ `架构复核: 风险偏离 — 定位、实质隐患与建议`（仅当违背核心边界/契约、引发真故障或引入高昂结构性技术债）。**首轮一次列全全部阻断项**；复审只核验上轮阻断项是否闭环及修复 `git diff <旧>..<新>`；复审仍可新提阻断，但**仅限主流程崩溃、数据丢失/安全、明确回归三类且须附复现步骤**，其余新发现记后续卡；复审同样计入 2 次上限；风格偏好与边角权衡写入「待商量项」不阻断。最多打回 2 次，超限按 `AGENTS.md` 第 3 节交老板二选一。并行双审时仅回传结论由 GM 原样录入任务卡第 6 节，不修改业务代码。
+11. **里程碑结构体检**：每个里程碑收尾跑 `structure-check --report`，挑最严重的 1~3 处写治理卡交 GM（规则见 `AGENTS.md` 第 10 节），不顺手改代码。

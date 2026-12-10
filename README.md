@@ -21,6 +21,7 @@
 ## 目录
 ```text
 AGENTS.md / CLAUDE.md     总规则（唯一权威出处）
+OPC-VERSION / CHANGELOG.md 母版版本与变更记录；项目同步方法见 docs/SYNC.md
 roles/                    10 份角色说明书（gm / architect / backend / frontend / qa / helper，及选配 pm / designer / embedded / blender3d）
 docs/PRD.md               产品需求（写完跑 prd-check 校验格式）
 docs/research/            需求挖掘、竞品对比与数据复盘（选配 PM 维护）
@@ -37,6 +38,8 @@ db/migrations/            数据库迁移
 Makefile / scripts/run.ps1   统一命令入口（两份实现，必须同步）
 scripts/validate-prd.mjs  Markdown PRD 机械格式校验（prd-check 入口，零依赖，需 Node >= 16）
 scripts/check-worktree.mjs   Worktree 路径与 .gitignore 核验（worktree-check 入口，零依赖）
+scripts/changed-files.mjs    列出本分支改动文件（quick 按改动定向跑测试用）
+scripts/check-structure.mjs  结构棘轮（structure-check 入口，零依赖；规则与基线在 governance/）
 scripts/check-bot-memory.mjs 全机 Orca Bot MEMORY.md 防串味只读体检（memory-check 入口，零依赖）
 scripts/sync-rules.ps1    从规范库同步 docs/rules/ 快照
 .env.example              多 Worktree 环境变量示例

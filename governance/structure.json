@@ -1,0 +1,10 @@
+{
+  "_说明": "结构棘轮规则（AGENTS.md 第 10 节）。由架构师在 T-001 按技术栈调整 include/exclude 与规则；files 是匹配路径的正则，pattern 是匹配内容的正则。",
+  "include": ["backend/", "frontend/", "src/", "app/", "lib/", "firmware/"],
+  "exclude": ["node_modules/", "dist/", "build/", ".worktrees/", "db/migrations/"],
+  "rules": [
+    { "id": "long-file", "desc": "单文件超过 400 行", "maxLines": 400, "files": "\\.(ts|tsx|js|jsx|mjs|vue|svelte|py|rs|go|swift|kt|java|c|cc|cpp|h|hpp|cs)$" },
+    { "id": "silent-catch", "desc": "静默吞异常", "pattern": "catch\\s*(\\([^)]*\\))?\\s*\\{\\s*\\}|except[^:\\n]*:\\s*pass\\b", "files": "\\.(ts|tsx|js|jsx|mjs|vue|py|java|kt|cs|swift)$" },
+    { "id": "hand-api-path", "desc": "前端手写接口路径（应使用由契约生成的客户端）", "pattern": "[\"'`]/api/", "files": "^frontend/.*\\.(ts|tsx|js|jsx|vue|svelte)$" }
+  ]
+}

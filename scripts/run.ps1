@@ -1,6 +1,6 @@
 ﻿param(
     [Parameter(Mandatory=$true, Position=0)]
-    [ValidateSet("hooks-install", "tasks-check", "worktree-init", "worktree-check", "memory-check", "setup", "dev", "quick", "test", "lint", "retest", "contract-check", "prd-check", "db-migrate", "check")]
+    [ValidateSet("hooks-install", "tasks-check", "structure-check", "worktree-init", "worktree-check", "memory-check", "setup", "dev", "quick", "test", "lint", "retest", "contract-check", "prd-check", "db-migrate", "diagnose", "check")]
     [string]$Target,
     [Parameter(Mandatory=$false, Position=1)]
     [string]$Name = ""
@@ -28,6 +28,11 @@ function Invoke-HooksInstall {
 
 function Invoke-TasksCheck {
     if ([string]::IsNullOrWhiteSpace($Name)) { node scripts/check-tasks.mjs . } else { node scripts/check-tasks.mjs . $Name }
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
+function Invoke-StructureCheck {
+    if ([string]::IsNullOrWhiteSpace($Name)) { node scripts/check-structure.mjs . } else { node scripts/check-structure.mjs . $Name }
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
@@ -87,6 +92,11 @@ function Invoke-PrdCheck {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
+function Invoke-Diagnose {
+    Write-Host "TODO(architect in T-001): 配置诊断包命令（未配置前禁止假通过）" -ForegroundColor Red
+    exit 1
+}
+
 function Invoke-DbMigrate {
     Write-Host "TODO(architect/backend): 配置数据库迁移命令" -ForegroundColor Red
     exit 1
@@ -95,6 +105,7 @@ function Invoke-DbMigrate {
 switch ($Target) {
     "hooks-install"  { Invoke-HooksInstall }
     "tasks-check"    { Invoke-TasksCheck }
+    "structure-check" { Invoke-StructureCheck }
     "worktree-init"  { Invoke-HooksInstall; Invoke-WorktreeInit }
     "worktree-check" { Invoke-WorktreeCheck }
     "memory-check"   { Invoke-MemoryCheck }
@@ -107,11 +118,13 @@ switch ($Target) {
     "contract-check" { Invoke-ContractCheck }
     "prd-check"      { Invoke-PrdCheck }
     "db-migrate"     { Invoke-DbMigrate }
+    "diagnose"       { Invoke-Diagnose }
     "check" {
         # 合并门禁
         Invoke-Lint
         Invoke-Test
         Invoke-ContractCheck
+        Invoke-StructureCheck
         Write-Host "check passed"
     }
 }
