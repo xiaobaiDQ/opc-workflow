@@ -5,6 +5,9 @@
 main=$(opc_main)
 branch=$(git symbolic-ref --short -q HEAD)
 files=$(git -c core.quotepath=off diff --cached --name-only --diff-filter=ACMR)
+# 白名单与看板检查另取含删除、拆开改名的名单：否则主分支 git rm 业务文件会漏放，git mv 能把业务文件改名成白名单路径绕过检查
+# --no-renames 把改名拆成「删旧 + 增新」两行，源和目标都须在白名单内；.env 与卡片检查仍只看 ACMR
+files_white=$(git -c core.quotepath=off diff --cached --name-only --diff-filter=ACMRD --no-renames)
 # 合并提交与仓库首个提交不受主分支限制
 { [ -n "$OPC_MERGE" ] || [ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ] || ! git rev-parse -q --verify HEAD >/dev/null; } && merging=1 || merging=0
 fail() { echo "[OPC pre-commit] $1" >&2; exit 1; }
@@ -18,7 +21,7 @@ if [ "$branch" = "$main" ] && [ $merging = 0 ]; then
   # 白名单：governance/main-allow.txt 每行一个正则（项目按自己的文件名调整），没有该文件用默认
   allow='^(tasks/.+\.md|docs/(MODELS|PRD|HANDOVER)\.md)$'
   [ -f governance/main-allow.txt ] && allow=$(grep -vE '^[[:space:]]*(#|$)' governance/main-allow.txt | paste -sd '|' -)
-  bad=$(echo "$files" | grep -vE "$allow" | grep .)
+  bad=$(echo "$files_white" | grep -vE "$allow" | grep .)
   [ -n "$bad" ] && fail "禁止直接在 $main 提交业务改动（AGENTS.md 第 4 节），请开分支/Worktree：
 $bad"
 fi
@@ -38,8 +41,8 @@ if [ -n "$branch" ] && [ "$branch" != "$main" ] && [ -n "$task" ] && opc_frozen 
 $code"
 fi
 
-# 3. 看板只能由 GM 在主分支改
-if [ "$branch" != "$main" ] && echo "$files" | grep -qx 'tasks/board.md'; then
+# 3. 看板只能由 GM 在主分支改（含删除与改名）
+if [ "$branch" != "$main" ] && echo "$files_white" | grep -qx 'tasks/board.md'; then
   fail "tasks/board.md 只能由 GM 在 $main 上修改；进展请写入自己的任务卡。"
 fi
 
