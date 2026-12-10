@@ -106,7 +106,7 @@ switch ($Target) {
     "hooks-install"  { Invoke-HooksInstall }
     "tasks-check"    { Invoke-TasksCheck }
     "structure-check" { Invoke-StructureCheck }
-    "worktree-init"  { Invoke-HooksInstall; Invoke-WorktreeInit }
+    "worktree-init"  { Invoke-WorktreeInit }
     "worktree-check" { Invoke-WorktreeCheck }
     "memory-check"   { Invoke-MemoryCheck }
     "setup"          { Invoke-Setup }

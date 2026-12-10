@@ -1,0 +1,3 @@
+# GM 可直接提交到主分支的文件（每行一个正则，AGENTS.md 第 4 节）。项目文件名不同就改这里，如 docs/DEVELOPER-HANDOVER.md。
+^tasks/.+\.md$
+^docs/(MODELS|PRD|HANDOVER)\.md$
