@@ -21,6 +21,7 @@
 ## 目录
 ```text
 AGENTS.md / CLAUDE.md     总规则（唯一权威出处）
+OPC-VERSION / CHANGELOG.md 母版版本与变更记录；项目同步方法见 docs/SYNC.md
 roles/                    10 份角色说明书（gm / architect / backend / frontend / qa / helper，及选配 pm / designer / embedded / blender3d）
 docs/PRD.md               产品需求（写完跑 prd-check 校验格式）
 docs/research/            需求挖掘、竞品对比与数据复盘（选配 PM 维护）
