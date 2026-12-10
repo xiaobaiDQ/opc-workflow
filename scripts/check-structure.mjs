@@ -8,6 +8,8 @@
  *  - --init：首次接入时按当前存量生成基线（提交它需老板同意，见 --staged）。
  *  - --report：列出各规则最严重的文件，供里程碑体检开治理卡。
  * 规则两种：maxLines（文件行数超过阈值即计入，基线记行数：超长文件不许再变长）；pattern（正则命中次数）。
+ * 规则字段：files（路径正则，限定范围）、excludeFiles（路径正则，排除，如测试文件、共享 HTTP 客户端）。
+ * 行内豁免：命中行或其上一行写 `opc: allow <规则id> <原因>` 不计入；maxLines 规则把该标记写在文件前 5 行。没写原因不算豁免。--report 列出全部豁免。
  * 未配置 governance/structure.json 或规则为空时直接通过。
  */
 import fs from "node:fs";
@@ -29,7 +31,7 @@ const read = staged ? readIdx : readWork;
 const cfgText = read(CFG);
 if (!cfgText) process.exit(0);
 const cfg = JSON.parse(cfgText);
-const rules = (cfg.rules || []).map((r) => ({ ...r, file: new RegExp(r.files || "."), re: r.pattern ? new RegExp(r.pattern, "gm") : null }));
+const rules = (cfg.rules || []).map((r) => ({ ...r, file: new RegExp(r.files || "."), skip: r.excludeFiles ? new RegExp(r.excludeFiles, "i") : null, re: r.pattern ? new RegExp(r.pattern, "gm") : null }));
 if (!rules.length) process.exit(0);
 const include = cfg.include || [""], exclude = cfg.exclude || [];
 const inScope = (p) => include.some((i) => p.startsWith(i)) && !exclude.some((e) => p.startsWith(e)) && !p.startsWith("governance/");
@@ -38,13 +40,34 @@ const parse = (t) => { try { return t ? JSON.parse(t) : {}; } catch { console.er
 const base = init ? {} : parse(read(BASE));
 const get = (b, id, f) => (b[id] && b[id][f]) || 0;
 
+const allows = [], badAllows = [];
+// 某行是否带该规则的豁免标记：返回原因；标记存在但没写原因返回 ""，没有标记返回 null
+const allowOf = (line, id) => {
+  const m = line && line.match(new RegExp(`opc:\\s*allow\\s+${id.replace(/[-]/g, "\\-")}(?![\\w-])\\s*(.*)$`));
+  return m ? m[1].replace(/\*\/|-->|#}/g, "").trim() : null;
+};
 function measure(file, text) {
-  const out = {};
+  const out = {}, lines = text.split("\n");
   for (const r of rules) {
-    if (!r.file.test(file)) continue;
+    if (!r.file.test(file) || (r.skip && r.skip.test(file))) continue;
     let v = 0;
-    if (r.maxLines) { const n = text.split("\n").length - (text.endsWith("\n") ? 1 : 0); v = n > r.maxLines ? n : 0; }
-    else if (r.re) v = (text.match(r.re) || []).length;
+    if (r.maxLines) {
+      const n = lines.length - (text.endsWith("\n") ? 1 : 0);
+      if (n > r.maxLines) {
+        const why = lines.slice(0, 5).map((l) => allowOf(l, r.id)).find((x) => x !== null);
+        if (why) allows.push(`${file}: ${r.id}（${n} 行）— ${why}`); else { v = n; if (why === "") badAllows.push(`${file}: ${r.id} 豁免没写原因`); }
+      }
+    } else if (r.re) {
+      r.re.lastIndex = 0;
+      let m;
+      while ((m = r.re.exec(text))) {
+        if (m[0] === "") { r.re.lastIndex++; continue; }
+        const ln = text.slice(0, m.index).split("\n").length - 1;
+        const why = [allowOf(lines[ln], r.id), allowOf(lines[ln - 1], r.id)].find((x) => x !== null);
+        if (why) allows.push(`${file}:${ln + 1}: ${r.id} — ${why}`);
+        else { v++; if (why === "") badAllows.push(`${file}:${ln + 1}: ${r.id} 豁免没写原因`); }
+      }
+    }
     if (v) out[r.id] = v;
   }
   return out;
@@ -88,6 +111,8 @@ if (report) {
     console.log(`\n## ${r.id}（${r.desc || ""}）：${rows.length} 个文件`);
     rows.slice(0, 10).forEach(([f, v]) => console.log(`  ${String(v).padStart(6)}  ${f}`));
   }
+  console.log(`\n## 行内豁免：${allows.length} 处`);
+  allows.forEach((a) => console.log(`  ${a}`));
   process.exit(0);
 }
 
@@ -99,6 +124,7 @@ if (init || update) {
 }
 
 downs.forEach((d) => console.log(`[DOWN] ${d}（可运行 --update 下调基线）`));
+badAllows.forEach((b) => console.log(`[WARN] ${b}（不算豁免）`));
 errors.forEach((e) => console.error(`[FAIL] ${e}`));
 console.log(`结构棘轮：查 ${targets.length} 个文件，${errors.length} 处上升，${downs.length} 处下降`);
 process.exit(errors.length ? 1 : 0);

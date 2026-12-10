@@ -6,7 +6,7 @@
 .PHONY: diagnose structure-check hooks-install tasks-check worktree-init worktree-check memory-check setup dev quick test lint retest contract-check prd-check check db-migrate
 
 # 新 Worktree 初始化：先准备 .env；脚手架完成前（无 .scaffold-ready 标记）只提示、不安装依赖。
-# 启用 .githooks 提交门禁（禁直提主分支/禁 .env/提交信息格式/看板仅 GM/任务卡一致性）。
+# 启用 .githooks 提交门禁（GM 在主仓执行一次，core.hooksPath 写在仓库配置里，所有 Worktree 共用）（禁直提主分支/禁 .env/提交信息格式/看板仅 GM/任务卡一致性）。
 hooks-install:
 	git config core.hooksPath .githooks
 
@@ -18,7 +18,7 @@ tasks-check:
 structure-check:
 	node scripts/check-structure.mjs . $(ARGS)
 
-worktree-init: hooks-install
+worktree-init:
 	@if [ ! -f .env ] && [ -f .env.example ]; then cp .env.example .env && echo "Created .env from .env.example"; fi
 	@if [ -f .scaffold-ready ]; then $(MAKE) setup; else echo "[skip] 脚手架尚未完成(无 .scaffold-ready)，跳过依赖安装。T-001 完成时由 architect 创建该标记。"; fi
 

@@ -15,14 +15,17 @@ echo "$files" | grep -E '(^|/)\.env(\..+)?$' | grep -vE '(^|/)\.env\.example$' |
 
 # 2. 主分支只允许 GM 白名单文件直接提交（合并提交除外）
 if [ "$branch" = "$main" ] && [ $merging = 0 ]; then
-  bad=$(echo "$files" | grep -vE '^(tasks/[^/]+\.md|docs/(MODELS|PRD|HANDOVER)\.md)$' | grep .)
+  # 白名单：governance/main-allow.txt 每行一个正则（项目按自己的文件名调整），没有该文件用默认
+  allow='^(tasks/.+\.md|docs/(MODELS|PRD|HANDOVER)\.md)$'
+  [ -f governance/main-allow.txt ] && allow=$(grep -vE '^[[:space:]]*(#|$)' governance/main-allow.txt | paste -sd '|' -)
+  bad=$(echo "$files" | grep -vE "$allow" | grep .)
   [ -n "$bad" ] && fail "禁止直接在 $main 提交业务改动（AGENTS.md 第 4 节），请开分支/Worktree：
 $bad"
 fi
 
 # 2b. 主分支合并前工作区须干净（AGENTS.md 第 4 节写入隔离）：未暂存改动或未跟踪文件多为执行者误写主仓
 if [ "$branch" = "$main" ] && { [ -n "$OPC_MERGE" ] || [ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ]; }; then
-  stray=$(git -c core.quotepath=off status --porcelain --untracked-files=all | grep -E '^(\?\?|.[MD])')
+  stray=$(git -c core.quotepath=off status --porcelain --untracked-files=all | grep -E '^(\?\?|.[MD])' | grep -vE '^\?\? tasks/reviews/')
   [ -n "$stray" ] && fail "主仓工作区不干净，先追查来源再合并（AGENTS.md 第 4 节）：
 $stray"
 fi
@@ -44,7 +47,16 @@ fi
 if [ $merging = 1 ] || echo "$files" | grep -q '^tasks/'; then
   # 合并时只查卡片（看板由 GM 合并后 --fix 同步，避免互锁）；主分支普通提交再核对看板
   [ "$branch" = "$main" ] && [ $merging = 0 ] && scope="" || scope="--cards-only"
-  [ -d tasks ] && { node scripts/check-tasks.mjs . --staged $scope || fail "任务卡/看板检查未通过（见上，检查的是暂存区版本）。GM 可在工作区运行 node scripts/check-tasks.mjs --fix 同步看板后重新 git add。"; }
+  # 增量：只查本次改动的卡片与看板行，历史坏卡不锁死提交（全量由 GM 手动跑 tasks-check）。卡名可能带空格，逐个拼参数
+  changed_list=$(printf '%s\n' "$files" | grep -E '^tasks/([TM]-[0-9]+[^/]*\.md|board\.md)$')
+  if [ -d tasks ] && [ -n "$changed_list" ]; then
+    set -- . --staged
+    [ -n "$scope" ] && set -- "$@" "$scope"
+    while IFS= read -r f; do [ -n "$f" ] && set -- "$@" "--changed=$f"; done <<EOF
+$changed_list
+EOF
+    node scripts/check-tasks.mjs "$@" || fail "任务卡/看板检查未通过（见上，检查的是暂存区版本且只查本次改动）。GM 可在工作区运行 node scripts/check-tasks.mjs --fix 同步看板后重新 git add。"
+  fi
 fi
 # 5. 结构棘轮（AGENTS.md 第 10 节）：只查暂存的改动文件；基线调高或规则变更须老板同意（OPC_BASELINE_UP=1）
 if [ -f scripts/check-structure.mjs ] && git cat-file -e :governance/structure.json 2>/dev/null; then
