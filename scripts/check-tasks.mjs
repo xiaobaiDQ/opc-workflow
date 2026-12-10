@@ -4,11 +4,12 @@
  * 用法：node scripts/check-tasks.mjs [仓库根目录] [--staged] [--fix | --cards-only]
  *  - --staged：读取 Git 暂存区（即将提交的版本）而非工作区，供提交钩子使用。
  *  - --cards-only：只查卡片（任务分支上用，看板由 GM 在主分支同步）。
- *  - --fix：全部卡片校验通过后，才以卡片为准改写看板状态列（仅 GM 在主分支、工作区使用）。
+ *  - --fix：全部卡片校验通过后，才以卡片为准改写看板状态列（仅 GM 在主分支、工作区使用）；看板上的 done 永不降级。
  * 错误（退出码 1）：
  *  ① 卡片缺少或写错「当前状态」字段（须为 todo/doing/blocked/review/done）；
  *  ② done 卡验收节（第 4 节或标题含「验收」）的勾选行仍含 未验证 / 实测失败（有无反引号均算），或证据为空（`已豁免（…）` 除外）；
- *  ③ 看板状态列与卡片状态不一致（状态列可带说明，如 `review（待合入确认）`）。
+ *  ③ 看板状态列与卡片状态不一致（状态列可带说明，如 `review（待合入确认）`）；
+ *  ④ 看板已 done 而卡片未回填 done：--fix 也不改看板，须先回填卡片（确属误标由 GM 手动改看板）。
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -28,7 +29,7 @@ const read = (f) => staged ? git(["show", `:tasks/${f}`]) : fs.readFileSync(path
 const exists = (f) => staged ? list().includes(f) : fs.existsSync(path.join(root, "tasks", f));
 
 const STATES = ["todo", "doing", "blocked", "review", "done"];
-const errors = [], warns = [], boardErrors = [];
+const errors = [], warns = [], boardErrors = [], downgrades = [];
 const cards = {};
 
 for (const f of list()) {
@@ -66,6 +67,10 @@ const fixed = board.replace(/^(\|\s*([TM]-\d+)\s*\|.*\|\s*)([^|]*?)(\s*\|\s*)$/g
   const bm = cell.replace(/`/g, "").match(/^([a-z]+)(.*)$/);
   const bstatus = bm && STATES.includes(bm[1]) ? bm[1] : null;
   if (bstatus === card.status) return line;
+  if (bstatus === "done") { // 不降级完成：多为 GM 合并时只改了看板、没回填卡片
+    downgrades.push(`看板 ${id} = done，卡片 ${card.file} = ${card.status}：不降级看板，请先在卡片回填 done（确属误标由 GM 手动改看板）`);
+    return line;
+  }
   boardErrors.push(`看板 ${id} =「${cell}」，卡片 ${card.file} = ${card.status}`);
   return `${head}${card.status}${tail}`;
 });
@@ -76,7 +81,7 @@ if (fix && board && boardErrors.length) {
   if (errors.length) note = "（卡片有错，未改写看板）";
   else { fs.writeFileSync(path.join(root, "tasks", "board.md"), fixed, "utf8"); note = `（已按卡片改写看板 ${boardErrors.length} 处）`; boardErrors.length = 0; }
 }
-const all = errors.concat(boardErrors);
+const all = errors.concat(boardErrors, downgrades);
 warns.forEach((w) => console.log(`[WARN] ${w}`));
 all.forEach((e) => console.error(`[FAIL] ${e}`));
 console.log(`${Object.keys(cards).length} 张卡，${all.length} 个错误，${warns.length} 个提示${note}`);

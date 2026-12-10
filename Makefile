@@ -10,7 +10,7 @@
 hooks-install:
 	git config core.hooksPath .githooks
 
-# 任务卡与看板一致性：done 不得留未验证；看板状态须与卡片一致（GM 用 ARGS=--fix 以卡片为准同步看板）。
+# 任务卡与看板一致性：done 不得留未验证；看板状态须与卡片一致（GM 用 ARGS=--fix 以卡片为准同步看板，但不降级看板上的 done）。
 tasks-check:
 	node scripts/check-tasks.mjs . $(ARGS)
 
