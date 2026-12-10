@@ -76,16 +76,18 @@ Unix/Git Bash/WSL 用 `make`，Windows PowerShell 用 `./scripts/run.ps1 <comman
 |---|---|---|
 | `worktree-init` / `worktree-check` | — | 初始化 `.env` 与依赖 / 核验 Worktree 位于 `.worktrees/<单段名>`、已登记且被忽略 |
 | `setup` / `dev` / `db-migrate` | — | 装依赖 / 本地运行 / 执行迁移 |
-| `quick` | **快测（秒级）** | 编码途中每次改完：类型检查 + lint + 与改动相关的单测 |
-| `check` | **合并门禁** | 标 `review` 前、合并前：lint + 全量 test + contract-check |
-| `retest` | **重测** | E2E/集成/冒烟：红灯任务、阶段收尾、发布前 |
-| `hooks-install` / `tasks-check` | **机器门禁** | 启用 `.githooks`（`worktree-init` 自动执行）/ 核对任务卡与看板（GM 加 `--fix` 以卡片同步看板，不降级 `done`） |
+| `quick` | **快测（≤1 分钟）** | 编码途中每次改完：类型检查 + lint + **按改动文件定向**的单测（改动清单用 `node scripts/changed-files.mjs`） |
+| `check` | **合并门禁（几分钟）** | 标 `review` 前、合并前：lint + 全量 test + contract-check + structure-check |
+| `retest` | **重测（较长）** | E2E/集成/冒烟、多分辨率截图矩阵、正式打包：红灯任务、阶段收尾、发布前 |
+| `hooks-install` / `tasks-check` | **机器门禁（≤5 秒，提交时自动）** | 启用 `.githooks`（`worktree-init` 自动执行）/ 核对任务卡与看板（GM 加 `--fix` 以卡片同步看板，不降级 `done`） |
+| `structure-check` | **结构棘轮** | 坏指标只减不增（第 10 节）；提交钩子只查改动文件，`check` 全量查；`--report` 出体检清单 |
 | `prd-check` | **PRD 格式校验** | 改完 `docs/PRD.md` 时跑（不并入 `check`；母版自检加 `--allow-template`） |
 
 编码途中只跑 `quick`；**没跑过 `quick` 的改动不算完成**（脚手架前纯文档改动由 GM 查 diff 与引用代替）。命令未配置时必须失败，**严禁假通过**；跑不通就停下报告，不得换“差不多”的命令。
 
 - **门禁必须跑出真结果**：`quick`/`check`/`retest` 须能在主仓和 Worktree 直接跑出真实结果。跑不起来（缺依赖、路径过长、Shell 报错等）本身就是阻断，按第 6 节标 `blocked` 并开环境修复卡，**不允许挑几项测试代替全量放行**。测试缺依赖时必须报失败，不得静默跳过（skip 不算通过）。门禁运行环境视同交付物维护。
 
+- **测试分层与提速**：慢项（截图矩阵、多场景全量、正式打包）不得混进 `quick`/`check`，一律放进 `retest`；调试走增量编译与热替换，正式包只在发布前打一次；验证有效的提速配置（编译缓存、并行、快速链接）必须接进默认命令，不靠记参数。`check` 明显超过约 10 分钟时由 Architect 开提速卡，**只能提速，不能删减范围换速度**；定向的 `quick` 永远不能代替合并前的全量 `check`。高成本 E2E/真机测试一次跑完，收齐全部失败项、日志与状态后再批量修复复测，不在第一个失败处中断重跑。
 - **确定性脚本优先**：已有脚本直接调用，禁止临场手拼长命令；同类检查/指令**出现 ≥ 2 次**或属客观必过门禁且输入输出稳定时，提醒架构师（或 GM）封装脚本并同步接入 `Makefile` 与 `scripts/run.ps1`（无交互、退出码明确、不替老板做主观拍板）。
 - **分批执行**：单行为可一批完成；多独立行为按交付物、依赖与模型能力分批推进，每批只读相关代码，跑 `quick` 并实测本批目标、在任务卡第 5 节留一行检查点后自动进入下一批；失败按第 6 节熔断。
 
@@ -127,3 +129,8 @@ do-not-edit: [node_modules/, dist/, build/, <生成的 API 客户端目录>, .en
   - **从接收方起点验收**：用拟交付的同一入口或产物，在接收方具备或等效的权限、环境与初始状态下走通关键操作并附必要前置条件；走不通或条件无法复现则如实记 `实测失败` / `未验证`。
 - **防乱码与转义**：Windows 下统一一种 Shell（推荐 PowerShell 7），输入输出固定 UTF-8；Bot 回执固定 UTF-8。写含中文、反引号或反斜杠的内容（任务卡、提交信息、脚本）一律用文件编辑工具，或先写成 UTF-8 文件再执行（提交信息用 `git commit -F <文件>`），不走命令行参数或标准输入（heredoc、`python -` 管道）。写完由 `tasks-check` 兜底。
 - **视觉与交互审查（角色细则）**：设计规范与高保真设计稿见 `docs/DESIGN.md` 与 `roles/designer.md`；前端按确认稿实现、三档视觉核验与 1~2 轮止损见 `roles/frontend.md`；3D 方案先行与止损见 `roles/blender3d.md`。
+
+## 10. 结构治理（防多 Agent 开发后结构紊乱）
+- **棘轮基线**：`governance/structure.json` 定义坏指标（超长文件、静默吞异常、手写接口路径、越界引用等），`governance/baseline.json` 记存量，**只许减不许增**，由 `structure-check` 与 `.githooks` 强制。重构减少后在同一提交跑 `structure-check --update` 下调。**不得私自调高基线或改规则**；首次建基线、确需上调或改规则须老板同意（`OPC_BASELINE_UP=1`）。被拦下就修掉，修不掉（需改架构或超范围）按第 6 节标 `blocked`。
+- **边界与单一来源**：Architect 在 T-001 按技术栈配好规则，并在 `docs/STACK.md` 维护「模块边界与单一来源表」：每个核心概念归哪个模块、下层不依赖上层、接口类型由契约生成；能写成正则的越界引用都写进棘轮规则。
+- **治理卡**：每个里程碑收尾，Architect 跑 `structure-check --report`，挑最严重的 1~3 处写治理卡（类型 `refactor`），GM 照常定级排期（默认黄灯，触及 `high-risk` 按红灯）。治理卡只允许 **A 纯搬移**（审查用 `git diff --color-moved` 核对零逻辑改动）和 **B 等价重构**（先补锁定现有输入输出的测试再改结构）；**禁止混入行为变更**，途中发现的 Bug 另开卡；测试总数只增不减；发版前 48 小时不合治理卡。

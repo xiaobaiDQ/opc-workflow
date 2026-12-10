@@ -46,4 +46,11 @@ if [ $merging = 1 ] || echo "$files" | grep -q '^tasks/'; then
   [ "$branch" = "$main" ] && [ $merging = 0 ] && scope="" || scope="--cards-only"
   [ -d tasks ] && { node scripts/check-tasks.mjs . --staged $scope || fail "任务卡/看板检查未通过（见上，检查的是暂存区版本）。GM 可在工作区运行 node scripts/check-tasks.mjs --fix 同步看板后重新 git add。"; }
 fi
+# 5. 结构棘轮（AGENTS.md 第 10 节）：只查暂存的改动文件；基线调高或规则变更须老板同意（OPC_BASELINE_UP=1）
+if [ -f scripts/check-structure.mjs ] && git cat-file -e :governance/structure.json 2>/dev/null; then
+  if [ -z "$OPC_BASELINE_UP" ] && git rev-parse -q --verify HEAD:governance/structure.json >/dev/null && ! git diff --cached --quiet HEAD -- governance/structure.json; then
+    fail "governance/structure.json 规则被修改，须老板同意后用 OPC_BASELINE_UP=1 提交（AGENTS.md 第 10 节）。"
+  fi
+  node scripts/check-structure.mjs . --staged || fail "结构棘轮未通过：新增了坏指标（见上）。修掉后再提交，不得私自调高基线。"
+fi
 exit 0

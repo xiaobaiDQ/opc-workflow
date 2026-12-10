@@ -3,7 +3,7 @@
 - **负责角色**：填写本项目 `roles/` 下对应的角色名（如 `architect`、`backend`、`frontend`、`qa`，或已启用的专科角色）
 - **风险等级**：`绿` | `黄` | `红`（定级规则见 `AGENTS.md` 第 3 节；红灯须先有已确认的方案）
 - **模型档位**：`L1` | `L2` | `L3`　**执行器与模型**：填执行器（如 Claude Code / Codex / Antigravity / OpenCode / Orca Bot）及实际可用模型或档位（见 `docs/MODELS.md`）
-- **类型**：`feature` | `bugfix`（bugfix 须遵守 `AGENTS.md` 第 7 节）
+- **类型**：`feature` | `bugfix` | `refactor`（bugfix 须遵守 `AGENTS.md` 第 7 节；refactor 即治理卡，只许纯搬移与等价重构，见第 10 节）
 - **前置依赖**（须已合入 `main`）：`无` 或 `T-001, T-002`
 - **建议分支名**：`<角色>/T-XXX-<简述>`
 - **当前状态**：`todo`（可选 `doing` / `blocked` / `review` / `done`；本字段是唯一状态源，`done` 前第 4 节不得残留 `未验证`，见 `AGENTS.md` 第 9 节）
