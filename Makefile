@@ -3,7 +3,7 @@
 #       修改任何命令时必须【同时】修改两个文件。分层定义见 AGENTS.md 第 5 节。
 # Windows PowerShell 若无 make，请直接运行: ./scripts/run.ps1 <target>
 
-.PHONY: structure-check hooks-install tasks-check worktree-init worktree-check memory-check setup dev quick test lint retest contract-check prd-check check db-migrate
+.PHONY: diagnose structure-check hooks-install tasks-check worktree-init worktree-check memory-check setup dev quick test lint retest contract-check prd-check check db-migrate
 
 # 新 Worktree 初始化：先准备 .env；脚手架完成前（无 .scaffold-ready 标记）只提示、不安装依赖。
 # 启用 .githooks 提交门禁（禁直提主分支/禁 .env/提交信息格式/看板仅 GM/任务卡一致性）。
@@ -59,6 +59,11 @@ contract-check:
 
 prd-check:
 	node scripts/validate-prd.mjs docs/PRD.md
+
+# 诊断包：最近日志 + 版本/提交号 + 环境信息（脱敏）打成压缩包，真机验收失败时附上（docs/STACK.md 第 4 节）。
+diagnose:
+	@echo "TODO(architect in T-001): 配置诊断包命令（未配置前禁止假通过）"
+	@exit 1
 
 db-migrate:
 	@echo "TODO(architect/backend): 配置数据库迁移命令"

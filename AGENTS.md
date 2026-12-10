@@ -75,7 +75,7 @@ Unix/Git Bash/WSL 用 `make`，Windows PowerShell 用 `./scripts/run.ps1 <comman
 | 命令 | 层级 | 用途 / 何时跑 |
 |---|---|---|
 | `worktree-init` / `worktree-check` | — | 初始化 `.env` 与依赖 / 核验 Worktree 位于 `.worktrees/<单段名>`、已登记且被忽略 |
-| `setup` / `dev` / `db-migrate` | — | 装依赖 / 本地运行 / 执行迁移 |
+| `setup` / `dev` / `db-migrate` / `diagnose` | — | 装依赖 / 本地运行 / 执行迁移 / 打诊断包 |
 | `quick` | **快测（≤1 分钟）** | 编码途中每次改完：类型检查 + lint + **按改动文件定向**的单测（改动清单用 `node scripts/changed-files.mjs`） |
 | `check` | **合并门禁（几分钟）** | 标 `review` 前、合并前：lint + 全量 test + contract-check + structure-check |
 | `retest` | **重测（较长）** | E2E/集成/冒烟、多分辨率截图矩阵、正式打包：红灯任务、阶段收尾、发布前 |
@@ -133,4 +133,5 @@ do-not-edit: [node_modules/, dist/, build/, <生成的 API 客户端目录>, .en
 ## 10. 结构治理（防多 Agent 开发后结构紊乱）
 - **棘轮基线**：`governance/structure.json` 定义坏指标（超长文件、静默吞异常、手写接口路径、越界引用等），`governance/baseline.json` 记存量，**只许减不许增**，由 `structure-check` 与 `.githooks` 强制。重构减少后在同一提交跑 `structure-check --update` 下调。**不得私自调高基线或改规则**；首次建基线、确需上调或改规则须老板同意（`OPC_BASELINE_UP=1`）。被拦下就修掉，修不掉（需改架构或超范围）按第 6 节标 `blocked`。
 - **边界与单一来源**：Architect 在 T-001 按技术栈配好规则，并在 `docs/STACK.md` 维护「模块边界与单一来源表」：每个核心概念归哪个模块、下层不依赖上层、接口类型由契约生成；能写成正则的越界引用都写进棘轮规则。
+- **可观测底座**：错误码表、结构化日志（带 `trace_id`）与 `diagnose` 诊断包由 Architect 在 T-001 搭好（约定见 `docs/STACK.md` 第 4 节）。关键路径出错必须抛出或记日志，不得静默吞掉（棘轮规则 `silent-catch` 兜底）；真机/真浏览器验收记 `实测失败` 时附诊断包路径或 `trace_id`，修复者凭它定位，不靠猜。
 - **治理卡**：每个里程碑收尾，Architect 跑 `structure-check --report`，挑最严重的 1~3 处写治理卡（类型 `refactor`），GM 照常定级排期（默认黄灯，触及 `high-risk` 按红灯）。治理卡只允许 **A 纯搬移**（审查用 `git diff --color-moved` 核对零逻辑改动）和 **B 等价重构**（先补锁定现有输入输出的测试再改结构）；**禁止混入行为变更**，途中发现的 Bug 另开卡；测试总数只增不减；发版前 48 小时不合治理卡。

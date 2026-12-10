@@ -26,6 +26,7 @@
    - 把 `Makefile` 与 `scripts/run.ps1` 的 `setup/quick/test/lint/retest/db-migrate` 占位换成真实命令，按 `AGENTS.md` 第 5 节分层：`quick` 用 `scripts/changed-files.mjs` 按改动定向，慢项放进 `retest`；接手已有项目时先盘点现有检查/测试/构建命令的耗时，给出分层与提速建议经 GM 确认后再改（**两文件同步改**；`run.ps1` 须保持 **UTF-8 带 BOM**，否则 Windows PowerShell 5.1 解析失败）。
    - 补全 `AGENTS.md` 第 5 节 yaml 中的 `high-risk` / `do-not-edit` 清单。
    - 在 `worktree-init` 中按 Worktree 目录名生成独立的库名与端口（`Makefile` 与 `scripts/run.ps1` 同步实现），并实测验证两棵树互不影响。
+   - 搭可观测底座并填 `docs/STACK.md` 第 4 节：错误码表（与契约 `Error.code` 一致）、结构化日志与 `trace_id` 透传、`diagnose` 诊断包命令（`Makefile` 与 `scripts/run.ps1` 同步）。
    - 按技术栈调整 `governance/structure.json`（目录范围、行数阈值、越界引用规则），在 `docs/STACK.md` 写「模块边界与单一来源表」；接手已有代码时跑 `structure-check --init` 生成存量基线（提交须老板同意，见 `AGENTS.md` 第 10 节）。
    - 确认 `make check` 真实通过后创建 `.scaffold-ready` 一并提交。在此之前 `worktree-init` 只拷贝 `.env`，所以 T-001 无需跑它。
 8. 任务卡状态改为 `review`，提醒 GM 先合并进 `main` 再开下游并行任务。
