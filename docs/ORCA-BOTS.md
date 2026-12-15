@@ -60,6 +60,18 @@
    orca bot tools add "uvx blender-mcp" --name blender --bot "<Bot名称>"
    ```
 
+## 巡逻：只做两件事（GM 定时巡检）
+
+> 老板口径：巡逻不要搞复杂仪式，只做两件事。
+
+1. **检查各 bot 状态**：用与 Orca 界面黄色旋转圆圈同源的信号（**不要用 `orca bot chats` 的 `active Xm ago`**，那里只是最后活动/投递时间）：
+   - 读 `%APPDATA%\orca\agent-session-domain.db`：`journal_items` 最新 `kind='turn'` 的 `lifecycle_state='running'` = 黄圈在转 = 在干活；`completed`/`interrupted` = 空闲
+   - 一键枚举：`python scripts/orca_bot_status.py front1=<chat前8位> ...`（支持 `名称=前缀`；输出 `spinner=ON/OFF age_min=... STALE(>10m)`）
+   - 规则：黄圈 ON 且不 STALE 不打扰；ON 但超过 10 分钟无活动 = 可能卡住，催办或换会话重派；OFF = 空闲，立刻派下一张卡
+2. **检查项目进度并按进度推进**：看 `tasks/board.md` 与在飞卡、`orca orchestration inbox --limit 8`；有人报交付按哈希验证/合并/push；有人空闲就按当前进度派下一张卡（没有待办卡且任务仍有剩余就拆新卡）。
+
+其余不搞复杂仪式。只有花钱、动生产数据、同一失败连续两次才停下来报告。
+
 ## 自建专科 Bot（给你自己的领域加工作流）
 嵌入式、3D 建模只是两个示例。想加别的领域（数据分析、硬件测试、文档排版等），照这个套路做，不用改 `AGENTS.md`：
 1. **让 GM 先出提案**：告诉 GM 你要什么领域，GM 派只读探查（或自己查）后给你一份提案：这个角色做什么、不做什么；本机有哪些工具/命令；该领域的**不可逆或高风险动作**有哪些（对应加进红灯）；需不需要 MCP（有命令行的工具优先用命令行）。
