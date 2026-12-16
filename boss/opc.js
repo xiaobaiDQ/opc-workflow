@@ -25,18 +25,24 @@
     get db() { return db; }
   };
   window.OPCU = {
-    // 还没被“拍板”接上的“待拍板”，就是等老板定的事
+    // 还没被“拍板”接上的“待拍板”，就是等老板定的事。拍板站写 answers: 'T-005.S03'（可为数组）按编号逐个消；
+    // 没写 answers 的拍板只消掉最近一条待拍板（兼容旧写法）
     pending(t) {
       const out = [];
       t.steps.forEach(s => {
         if (s.kind === '待拍板') out.push(s);
-        else if (s.kind === '拍板') out.length = 0;
+        else if (s.kind === '拍板') {
+          const ans = [].concat(s.answers || []);
+          if (ans.length) ans.forEach(r => { const i = out.findIndex(x => x.ref === r); if (i >= 0) out.splice(i, 1); });
+          else out.pop();
+        }
       });
       return out;
     },
     waiting(db) { const o = []; db.tasks.forEach(t => OPCU.pending(t).forEach(s => o.push({ t, s }))); return o; },
     view(t) { return OPCU.pending(t).length ? 'wait' : t.state; },
-    rejects(t) { return t.steps.filter(s => s.kind === '打回').length; },
+    rejects(t) { return t.steps.filter(s => s.kind === '打回' || s.kind === '老板打回').length; },
+    breaks(t) { return t.steps.filter(s => s.kind === '熔断').length; },
     updated(db) {
       let last = '';
       db.tasks.forEach(t => t.steps.forEach(s => { if ((s.at || '') > last) last = s.at; }));

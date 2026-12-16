@@ -178,7 +178,7 @@ function cov(s) {
 }
 function ev(s) {
   const shots = (s.shots || []).map(p => '<a class="shot" href="' + E(asset(p)) + '" target="_blank" title="' + E(p) + '"><img loading="lazy" alt="' + E(s.ref) + ' 截图" src="' + E(asset(p)) + '"></a>').join('');
-  const url = s.url ? '<a class="lnk" href="' + E(s.url) + '" target="_blank" rel="noopener">打开预览 ↗</a>' : '';
+  const url = /^https?:\/\//.test(s.url || '') ? '<a class="lnk" href="' + E(s.url) + '" target="_blank" rel="noopener">打开预览 ↗</a>' : '';
   return shots || url ? '<div class="ev">' + shots + url + '</div>' : '';
 }
 function stn(s) {
@@ -187,15 +187,16 @@ function stn(s) {
   return '<div class="stn ' + (s.verdict || '') + '"><div class="t num"><b>' + E(day) + '</b>' + E(time || '') + '</div><div class="d"></div><div>' +
     '<div class="k">' + E(s.kind) + '<small>' + E(s.who) + '</small></div><p>' + E(s.plain) + '</p>' +
     (s.decision ? '<div class="dec"><div class="y">' + E(s.decision.chose) + '</div>' + (s.decision.dropped || []).map(d => '<div class="n"><s>' + E(d.opt) + '</s>' + E(d.why) + '</div>').join('') + '</div>' : '') +
-    cov(s) + ev(s) + '</div><div class="acts"><span class="ref">' + s.ref + '</span><button data-r="' + s.ref + '" title="复制一句打回指令，补上你的意见发给 GM">复制打回</button><button data-raw="' + E(s.raw) + '" title="' + E(s.raw) + '">复制出处</button></div></div>';
+    cov(s) + ev(s) + '</div><div class="acts"><span class="ref">' + s.ref + '</span><button data-r="' + E(s.ref) + '" title="复制一句打回指令，补上你的意见发给 GM">复制打回</button><button data-raw="' + E(s.raw) + '" title="' + E(s.raw) + '">复制出处</button></div></div>';
 }
 function card(t) {
   const v = U.view(t), rj = U.rejects(t), last = t.steps.length - 1;
-  const trk = t.steps.map((s, i) => (i ? '<i></i>' : '') + '<b class="' + (s.verdict || '') + (i === last && v !== 'done' ? ' last' : '') + '" title="' + s.ref + ' ' + E(s.kind) + '"></b>').join('');
-  const meta = [t.steps.length + ' 站', rj ? '<span class="bad">打回 ' + rj + ' 次</span>' : (v === 'done' ? '一次通过' : ''), E(t.owner)].filter(Boolean).map(x => '<span>' + x + '</span>').join('');
+  const trk = t.steps.map((s, i) => (i ? '<i></i>' : '') + '<b class="' + (s.verdict || '') + (i === last && v !== 'done' ? ' last' : '') + '" title="' + E(s.ref) + ' ' + E(s.kind) + '"></b>').join('');
+  const bk = U.breaks(t);
+  const meta = [t.steps.length + ' 站', rj ? '<span class="bad">打回 ' + rj + ' 次</span>' : (v === 'done' && !bk ? '一次通过' : ''), bk ? '<span class="bad">熔断 ' + bk + ' 次</span>' : '', E(t.owner)].filter(Boolean).map(x => '<span>' + x + '</span>').join('');
   const on = open.has(t.id);
-  return '<article class="task' + (on ? ' on' : '') + '" id="' + t.id + '"><button class="head" data-t="' + t.id + '" aria-expanded="' + on + '">' +
-    '<div class="l1"><span class="id num">' + t.id + '</span><h4>' + E(t.title) + '</h4><span class="st ' + v + '">' + ST[v] + '</span></div>' +
+  return '<article class="task' + (on ? ' on' : '') + '" id="' + E(t.id) + '"><button class="head" data-t="' + E(t.id) + '" aria-expanded="' + on + '">' +
+    '<div class="l1"><span class="id num">' + E(t.id) + '</span><h4>' + E(t.title) + '</h4><span class="st ' + v + '">' + ST[v] + '</span></div>' +
     (t.why ? '<div class="why">' + E(t.why) + '</div>' : '') +
     '<div class="l3"><div class="trk">' + trk + '</div><div class="meta">' + meta + '</div><span class="chev">▾</span></div></button>' +
     (on ? '<div class="tl">' + t.steps.map(stn).join('') + '</div>' : '') + '</article>';
@@ -204,7 +205,7 @@ function render() {
   const w = U.waiting(db);
   let h = db.errors.length ? '<div class="err">记录有问题（GM 修 log.js）：' + db.errors.map(E).join('；') + '</div>' : '';
   h += '<div class="ask"><h2>等你定<em>' + w.length + '</em><small>其余都已有结果，不用你操心</small></h2>' +
-    (w.length ? w.map(x => '<div class="q"><span class="r num">' + x.s.ref + '</span><span>' + E(x.s.plain) + '</span><span class="bt"><button class="pk" data-pk="' + x.s.ref + '" title="复制一句拍板指令，补上你的决定发给 GM">复制拍板</button><button data-go="' + x.t.id + '">看任务 →</button></span></div>').join('')
+    (w.length ? w.map(x => '<div class="q"><span class="r num">' + E(x.s.ref) + '</span><span>' + E(x.s.plain) + '</span><span class="bt"><button class="pk" data-pk="' + E(x.s.ref) + '" title="复制一句拍板指令，补上你的决定发给 GM">复制拍板</button><button data-go="' + E(x.t.id) + '">看任务 →</button></span></div>').join('')
       : '<div class="calm">目前没有需要你拍板的事。</div>') + '</div>';
   h += lines.map(b => {
     const ts = inLine(b); if (!ts.length) return '';

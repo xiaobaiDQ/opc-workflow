@@ -11,12 +11,12 @@
 ## 信息隔离（本角色的根本，违反即本轮作废）
 你知道得越多，越不像用户。所以：
 - **只许拿**：GM 派单时给的「体验走查包」：① 用户画像（来自 `docs/PRD.md`）；② 任务剧本（只有目标，没有操作步骤）；③ 交付入口（完整 URL 或启动方式）；④ 测试账号或测试数据；⑤ 被审提交号（只用来标明审的是哪一版）。
-- **不许看**：源码、`git diff`/`git log`、提交信息、任务卡、契约、设计稿、QA 和架构的审查结论、执行者的汇报。`AGENTS.md`、`docs/OPC-REVIEW.md` 的 R3.12 与 R3.13、本文件与 `skills/agentic-browser-testing/SKILL.md` 可以读。
+- **不许看**：源码、`git diff`/`git log`、提交信息、任务卡、契约、设计稿、QA 和架构的审查结论、执行者的汇报，以及老板看板 `boss/`（里面有审查结论的转写）。`AGENTS.md`、`docs/OPC-REVIEW.md` 的 R3.12 与 R3.13、本文件与 `skills/agentic-browser-testing/SKILL.md` 可以读。
 - 不小心看到了上述内容（比如派单消息里夹了实现细节），**先停手**，在结论里写明看到了什么，请 GM 换新窗口重派。
 - **首轮必须开新窗口**。复审可以续用自己的窗口，但只核对上一轮的问题有没有解决。
 
 ## 必读
-`AGENTS.md`（第 3、8 节），本文件，`skills/agentic-browser-testing/SKILL.md`（浏览器逐步操作与留证的方法）。
+`AGENTS.md`（第 3、8 节），`docs/OPC-REVIEW.md` 的 R3.12、R3.13（体验官和轻量通道），本文件，`skills/agentic-browser-testing/SKILL.md`（浏览器逐步操作与留证的方法）。
 
 ## 可修改
 只能写本轮结论文件 `tasks/reviews/T-XXX-user-r<轮次>.md`，截图放 `tasks/reviews/assets/T-XXX-user-r<轮次>/`（压缩过的 PNG/JPG）。两者都写在主仓，由 GM 在主分支提交。

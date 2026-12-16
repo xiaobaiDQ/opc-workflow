@@ -44,32 +44,42 @@ fi
 # 3. 看板（tasks/board.md）与老板看板记录（boss/log.js）只能由 GM 在主分支改（含删除与改名）
 #    分支合并主分支时，主分支对它们的改动会出现在合并提交里：合并结果与任一父提交相同即放行，
 #    与两边都不同（分支夹带了自己的修改或删除）才拦
+# 另一个父提交：git commit 收尾的合并有 MERGE_HEAD；git merge 直接生成合并（pre-merge-commit）时还没有，
+# 从 GIT_REFLOG_ACTION（如 "merge main"）取，git pull 取 FETCH_HEAD；取不到为空
+mh=$(git rev-parse -q --verify MERGE_HEAD)
+if [ -z "$mh" ] && [ -n "$OPC_MERGE" ]; then
+  case "$GIT_REFLOG_ACTION" in
+    "merge "*) set -- ${GIT_REFLOG_ACTION#merge }; [ $# = 1 ] && mh=$(git rev-parse -q --verify "$1^{commit}") ;;
+    pull*) mh=$(git rev-parse -q --verify "FETCH_HEAD^{commit}") ;;
+  esac
+fi
+blob_of() { git rev-parse -q --verify "$1:$2" 2>/dev/null; }
+# 合并结果里该文件与任一父提交相同（只是带过来，没被这次合并改写）
+same_as_parent() { [ -n "$mh" ] && { [ "$(blob_of '' "$1")" = "$(blob_of HEAD "$1")" ] || [ "$(blob_of '' "$1")" = "$(blob_of "$mh" "$1")" ]; }; }
 for gm_file in tasks/board.md boss/log.js; do
   { [ "$branch" != "$main" ] && echo "$files_white" | grep -qx "$gm_file"; } || continue
-  # 另一个父提交：git commit 收尾的合并有 MERGE_HEAD；git merge 直接生成合并（pre-merge-commit）时还没有，
-  # 从 GIT_REFLOG_ACTION（如 "merge main"）取，git pull 取 FETCH_HEAD；取不到就按普通提交拦
-  mh=$(git rev-parse -q --verify MERGE_HEAD)
-  if [ -z "$mh" ] && [ -n "$OPC_MERGE" ]; then
-    case "$GIT_REFLOG_ACTION" in
-      "merge "*) set -- ${GIT_REFLOG_ACTION#merge }; [ $# = 1 ] && mh=$(git rev-parse -q --verify "$1^{commit}") ;;
-      pull*) mh=$(git rev-parse -q --verify "FETCH_HEAD^{commit}") ;;
-    esac
-  fi
-  blob() { git rev-parse -q --verify "$1:$gm_file" 2>/dev/null; }
-  if [ -z "$mh" ] || { [ "$(blob '')" != "$(blob HEAD)" ] && [ "$(blob '')" != "$(blob "$mh")" ]; }; then
+  if ! same_as_parent "$gm_file"; then
     fail "$gm_file 只能由 GM 在 $main 上修改；进展请写入自己的任务卡。"
   fi
 done
 
-# 3b. 老板看板记录写法检查（R9.4）：暂存了 boss/log.js 就查暂存区版本
-if echo "$files" | grep -qx 'boss/log.js' && [ -f scripts/check-boss.mjs ]; then
+# 3b. 老板看板记录写法检查（R9.4）：暂存了 boss/log.js 就查暂存区版本；合并时原样带过来的不查（防主分支一处不合规卡死所有分支）
+if echo "$files" | grep -qx 'boss/log.js' && [ -f scripts/check-boss.mjs ] && ! { [ $merging = 1 ] && same_as_parent boss/log.js; }; then
   node scripts/check-boss.mjs . --staged || fail "boss/log.js 记录写法不对（见上），改好后重新 git add。"
 fi
 
-# 3c. 收尾必须记老板看板（AGENTS.md 第 9 节）：主分支普通提交把任务卡改成 done，同一提交须给 boss/log.js 加 OPC.state(..., 'done')
-if [ "$branch" = "$main" ] && [ $merging = 0 ] && echo "$files" | grep -q '^tasks/' \
+# 3c. 收尾必须记老板看板（AGENTS.md 第 9 节）：主分支提交（含合并、改名）把任务卡改成 done，暂存区 boss/log.js 执行后该任务须为 done
+if [ "$branch" = "$main" ] && echo "$files" | grep -q '^tasks/' \
    && [ -f scripts/check-boss-done.mjs ] && git cat-file -e :boss/log.js 2>/dev/null; then
   node scripts/check-boss-done.mjs . || fail "任务收尾漏记老板看板（见上）。"
+fi
+# 3d. 分支上不许把任务卡改成 done（R3.7：done 由 GM 合并后在主分支改）；合并主分支带过来的不算
+if [ "$branch" != "$main" ] && [ $merging = 0 ] && echo "$files" | grep -q '^tasks/' && [ -f scripts/check-boss-done.mjs ]; then
+  node scripts/check-boss-done.mjs . --branch || fail "分支上不许把任务卡改成 done（见上）。"
+fi
+# 3e. 规则自检：改了规则文件就查核心大小与 R 编号引用（scripts/check-rules.mjs）
+if echo "$files_white" | grep -qE '^(AGENTS\.md|roles/.+\.md|docs/OPC-[A-Z]+\.md)$' && [ -f scripts/check-rules.mjs ]; then
+  node scripts/check-rules.mjs . || fail "规则文件引用断链或核心超限（见上）。"
 fi
 
 # 4. 检查即将提交的版本（暂存区）：改了任务卡或正在合并时，done 不得留未验证；主分支上再核对看板

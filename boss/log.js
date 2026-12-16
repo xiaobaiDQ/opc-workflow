@@ -8,7 +8,7 @@
  *     plain: '同一个手机号同时点两次注册，会生成两个账号。', raw: 'tasks/reviews/T-004-qa-r1.md 阻断项 1', commit: 'e7f31b0' });
  *   OPC.step('T-003', { at: '2026-12-04 16:45', who: '架构师 · Claude Opus', kind: '决策', plain: '用手机号 + 验证码登录。', raw: 'tasks/T-003.md §3',
  *     decision: { chose: '手机号 + 验证码', dropped: [{ opt: '邮箱 + 密码', why: '用户是家长，很少用邮箱' }] } });
- *   OPC.state('T-004', 'done');
+ *   OPC.state('T-XXX', 'done');   // 合并收尾时写，T-XXX 换成任务编号
  */
 OPC.project({
   name: '（项目名）',

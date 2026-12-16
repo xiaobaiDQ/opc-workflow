@@ -43,6 +43,7 @@ if (!db.project.name || /^（/.test(db.project.name)) problems.push('OPC.project
 
 for (const t of db.tasks) {
   const at = t.id;
+  if (!/^[TGM]-\d+(-\d+)?$/.test(t.id || '')) problems.push(`${at} 编号要写成 T-012 或 G-1216-1 这种格式`);
   if (!t.title) problems.push(`${at} 没写 title`);
   if (lines.length && !lines.includes(t.biz)) problems.push(`${at} 的业务线 biz='${t.biz}' 不在 OPC.project 的 bizlines 里`);
   if (!STATES.includes(t.state)) problems.push(`${at} 状态 '${t.state}' 无效，只能是 ${STATES.join(' / ')}`);
@@ -54,6 +55,7 @@ for (const t of db.tasks) {
     if (!KINDS.includes(s.kind)) problems.push(`${r} kind '${s.kind}' 不在约定里：${KINDS.join('、')}`);
     if (s.verdict && !VERDICTS.includes(s.verdict)) problems.push(`${r} verdict 只能是 ok / fail / warn`);
     if (['打回', '老板打回', '熔断'].includes(s.kind) && s.verdict !== 'fail') problems.push(`${r} 打回要写 verdict: 'fail'`);
+    if (s.kind === '拍板' && s.answers !== undefined && ![].concat(s.answers).every(a => t.steps.some(x => x.ref === a && x.kind === '待拍板'))) problems.push(`${r} answers 要写本任务里某个“待拍板”站的编号，如 '${t.id}.S03'`);
     if (s.kind === '待拍板' && s.verdict !== 'warn') problems.push(`${r} 待拍板要写 verdict: 'warn'`);
     if (!s.plain) problems.push(`${r} 没写 plain（给老板的大白话）`);
     else if (s.plain.length > 120) problems.push(`${r} plain 超过 120 字，拆成两站或精简`);

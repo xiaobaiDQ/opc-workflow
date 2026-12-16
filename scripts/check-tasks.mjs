@@ -60,6 +60,12 @@ for (const f of list()) {
   cards[m[1]] = { file: f, status };
 }
 
+// 沿用的提交号须真实存在（不在 git 仓库里运行时跳过这一项）
+const commitExists = (sha) => {
+  try { execFileSync("git", ["-C", root, "cat-file", "-e", sha + "^{commit}"], { stdio: "ignore" }); return true; }
+  catch { try { execFileSync("git", ["-C", root, "rev-parse", "--git-dir"], { stdio: "ignore" }); return false; } catch { return true; } }
+};
+
 // 第二遍：done 卡的验收逐条核对
 for (const { file: f, id, text } of entries) {
   if (!cards[id] || cards[id].status !== "done") continue;
@@ -87,11 +93,10 @@ for (const { file: f, id, text } of entries) {
       pending++;
     } else {
       // 沿用（R9.5）：须写来源任务号与提交号，来源卡须存在
-      const reuse = line.match(/沿用（([^）]*)）?/);
-      if (reuse) {
-        const src = (reuse[1] || '').match(/([TM]-\d+)\s*@\s*([0-9a-f]{7,40})/i);
-        if (!src) { badReuse++; continue; }
-        if (!cards[src[1]]) { badReuse++; continue; }
+      if (/沿用/.test(line)) {
+        // 全角半角括号都认；须写 T-XXX @ 提交号；来源卡存在且不是本卡；提交号在仓库里真实存在
+        const src = line.match(/沿用\s*[（(]\s*([TM]-\d+)\s*@\s*([0-9a-f]{7,40})\b/i);
+        if (!src || !cards[src[1]] || src[1] === id || !commitExists(src[2])) { badReuse++; continue; }
       }
       const ev = line.match(/证据[^｜|：:]*[：:](.*)$/);
       if (ev && ev[1].replace(/[`*\s。.、-]/g, "") === "") empty++;
@@ -100,7 +105,7 @@ for (const { file: f, id, text } of entries) {
   if (deferred) warns.push({ file: f, msg: `${f}: ${deferred} 条验收为 未验证，已登记转向 ${[...targets].join("/")}（不阻断，核验后须更新证据）` });
   if (pending) errors.push({ file: f, msg: `${f}: done 但有 ${pending} 条验收仍为 未验证/实测失败（转 T-xxx 须目标卡存在，或写 已豁免（老板 日期 …））` });
   if (empty) errors.push({ file: f, msg: `${f}: done 但有 ${empty} 条验收证据为空` });
-  if (badReuse) errors.push({ file: f, msg: `${f}: done 但有 ${badReuse} 条「沿用」没写清来源，须写 沿用（T-XXX @ <提交号>，<原因>），且来源卡存在（R9.5）` });
+  if (badReuse) errors.push({ file: f, msg: `${f}: done 但有 ${badReuse} 条「沿用」没写清来源，须写 沿用（T-XXX @ <提交号>，<原因>）：来源卡存在且不是本卡，提交号在仓库里真实存在（R9.5）` });
 }
 
 // 看板合并行（如 `T-016..T-023`）展开成 id 列表，用于登记核对
