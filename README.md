@@ -14,7 +14,7 @@
    > 你是本项目的 **gm**。先读 `AGENTS.md` 和 `roles/gm.md`，和我一起确认 `docs/PRD.md`，然后拆任务写入 `tasks/board.md` 与 `tasks/T-XXX.md`，为每个任务定风险等级、模型档位和启动指令。
 2. **底座（Architect）**：脚手架 T-001 与契约，合入 `main` 后才能并行。
 3. **并行编码**：从最新 `main` 为每个任务开 Worktree，运行 `make worktree-init`（Windows：`./scripts/run.ps1 worktree-init`），按任务卡选定的执行器（Claude Code / Codex / Antigravity / OpenCode / Orca Bot）派发第 1 节的启动指令。
-4. **审查与合并**：QA 写结论，有用户界面的改动另由体验官按用户画像盲走查，GM 复核等级。**绿灯 GM 直接合并并事后汇报；黄/红灯由你单独确认才合并。**
+4. **审查与合并**：QA 写结论，有用户界面的改动另由体验官按用户画像盲走查，GM 复核等级。**绿灯 GM 直接合并并事后汇报；黄灯审查通过、门禁全绿且没有要你定的事时 GM 也直接合并并事后汇报，否则交你确认；红灯一律由你单独确认才合并。** 进度、决策和打回记录都在老板看板 `boss/index.html`。
 
 > 绿灯小改动可免任务卡，走临时分支（见 `AGENTS.md` 第 3 节）。红灯任务在你确认方案前不会派给 L2。
 

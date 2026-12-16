@@ -4,9 +4,9 @@
  *
  * 一个任务的完整写法示例（复制后改内容）：
  *   OPC.task({ id: 'T-004', biz: 'account', title: '注册和登录的后台功能', why: '没有它用户进不来', owner: '后端', risk: '红' });
- *   OPC.step('T-004', { at: '12-07 19:40', who: 'QA · GPT-5', kind: '打回', verdict: 'fail',
+ *   OPC.step('T-004', { at: '2026-12-07 19:40', who: 'QA · GPT-5', kind: '打回', verdict: 'fail',
  *     plain: '同一个手机号同时点两次注册，会生成两个账号。', raw: 'tasks/reviews/T-004-qa-r1.md 阻断项 1', commit: 'e7f31b0' });
- *   OPC.step('T-003', { at: '12-04 16:45', who: '架构师 · Claude Opus', kind: '决策', plain: '用手机号 + 验证码登录。', raw: 'tasks/T-003.md §3',
+ *   OPC.step('T-003', { at: '2026-12-04 16:45', who: '架构师 · Claude Opus', kind: '决策', plain: '用手机号 + 验证码登录。', raw: 'tasks/T-003.md §3',
  *     decision: { chose: '手机号 + 验证码', dropped: [{ opt: '邮箱 + 密码', why: '用户是家长，很少用邮箱' }] } });
  *   OPC.state('T-004', 'done');
  */

@@ -6,6 +6,7 @@
 - **类型**：`feature` | `bugfix` | `refactor`（bugfix 须遵守 `AGENTS.md` 第 7 节；refactor 即治理卡，只许纯搬移与等价重构，见第 10 节）
 - **前置依赖**（须已合入 `main`）：`无` 或 `T-001, T-002`
 - **建议分支名**：`<角色>/T-XXX-<简述>`
+- **老板看板**（GM 建卡时填，同一次提交给 `boss/log.js` 追加 `OPC.task`，见 R9.4）：业务线 `<bizlines 里的 id>`｜给老板看的标题 `<用户能看懂的一句话>`｜为什么做 `<不做会怎样>`
 - **当前状态**：`todo`（可选 `doing` / `blocked` / `paused` / `review` / `done`；本字段是唯一状态源，`done` 前第 4 节不得残留 `未验证`，见 `AGENTS.md` 第 9 节）
 
 ---

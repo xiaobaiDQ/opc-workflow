@@ -133,6 +133,7 @@
 <script>
 const { db } = OPC, U = OPCU, E = U.esc;
 const ST = { done: '已完成', doing: '进行中', wait: '等你定', paused: '暂停', dropped: '已取消' };
+const THIS_YEAR = String(U.updated(db)).slice(0, 5);
 const pct = (a, b) => (b ? Math.round(a / b * 100) : 0);
 const live = db.tasks.filter(t => t.state !== 'dropped');
 const nDone = live.filter(t => t.state === 'done').length;
@@ -144,7 +145,7 @@ pbar.style.width = pct(nDone, live.length) + '%';
 upd.textContent = '最近更新 ' + U.updated(db);
 
 const lines = db.project.bizlines.length ? db.project.bizlines : [{ id: '', name: '全部任务', note: '' }];
-const inLine = b => db.tasks.filter(t => (b.id ? t.biz === b.id : true)).sort((x, y) => (x.id < y.id ? -1 : 1));
+const inLine = b => db.tasks.filter(t => (b.id ? t.biz === b.id : true)).sort((x, y) => x.id.localeCompare(y.id, 'zh', { numeric: true }));
 const orphan = db.tasks.filter(t => db.project.bizlines.length && !db.project.bizlines.some(b => b.id === t.biz));
 if (orphan.length) db.errors.push('这些任务没写对业务线：' + orphan.map(t => t.id).join('、'));
 
@@ -155,7 +156,8 @@ nav.innerHTML = lines.map(b => {
 
 const open = new Set((location.hash.match(/T-\d+/) || []).map(String));
 function stn(s) {
-  const [day, time] = String(s.at || '').split(' ');
+  let [day, time] = String(s.at || '').split(' ');
+  if (day && day.slice(0, 5) === THIS_YEAR) day = day.slice(5);
   return '<div class="stn ' + (s.verdict || '') + '"><div class="t num"><b>' + E(day) + '</b>' + E(time || '') + '</div><div class="d"></div><div>' +
     '<div class="k">' + E(s.kind) + '<small>' + E(s.who) + '</small></div><p>' + E(s.plain) + '</p>' +
     (s.decision ? '<div class="dec"><div class="y">' + E(s.decision.chose) + '</div>' + (s.decision.dropped || []).map(d => '<div class="n"><s>' + E(d.opt) + '</s>' + E(d.why) + '</div>').join('') + '</div>' : '') +

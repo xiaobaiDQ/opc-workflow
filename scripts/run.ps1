@@ -24,6 +24,10 @@ function Invoke-WorktreeInit {
 
 function Invoke-HooksInstall {
     git config core.hooksPath .githooks
+    $mainBranch = git config opc.mainBranch
+    if ([string]::IsNullOrWhiteSpace($mainBranch)) { $mainBranch = 'main' }
+    # 主分支合并默认 --no-ff：快进合并不触发合并门禁（pre-merge-commit）
+    git config "branch.$mainBranch.mergeoptions" --no-ff
 }
 
 function Invoke-TasksCheck {

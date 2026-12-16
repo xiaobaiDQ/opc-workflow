@@ -15,7 +15,7 @@ const read = rel => staged
   ? execFileSync('git', ['-C', root, 'show', ':' + rel], { encoding: 'utf8' })
   : readFileSync(join(root, rel), 'utf8');
 
-const KINDS = ['决策', '完成一批', '审查', '体验', '打回', '返工', '待拍板', '拍板', '老板打回', '合并', '更正', '取消'];
+const KINDS = ['决策', '完成一批', '审查', '体验', '打回', '返工', '待拍板', '拍板', '老板打回', '熔断', '合并', '更正', '取消'];
 const VERDICTS = ['ok', 'fail', 'warn'];
 const STATES = ['doing', 'done', 'paused', 'dropped'];
 
@@ -45,11 +45,11 @@ for (const t of db.tasks) {
   if (t.state === 'done' && !t.steps.some(s => s.kind === '合并' || s.kind === '取消')) problems.push(`${at} 标了 done，但没有“合并”这一站`);
   for (const s of t.steps) {
     const r = s.ref;
-    if (!/^\d{2}-\d{2} \d{2}:\d{2}$/.test(s.at || '')) problems.push(`${r} 时间 at 要写成 'MM-DD HH:mm'`);
+    if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(s.at || '')) problems.push(`${r} 时间 at 要写成 'YYYY-MM-DD HH:mm'（取对应提交或文件的落库时间）`);
     if (!s.who) problems.push(`${r} 没写 who（角色 · 模型）`);
     if (!KINDS.includes(s.kind)) problems.push(`${r} kind '${s.kind}' 不在约定里：${KINDS.join('、')}`);
     if (s.verdict && !VERDICTS.includes(s.verdict)) problems.push(`${r} verdict 只能是 ok / fail / warn`);
-    if ((s.kind === '打回' || s.kind === '老板打回') && s.verdict !== 'fail') problems.push(`${r} 打回要写 verdict: 'fail'`);
+    if (['打回', '老板打回', '熔断'].includes(s.kind) && s.verdict !== 'fail') problems.push(`${r} 打回要写 verdict: 'fail'`);
     if (s.kind === '待拍板' && s.verdict !== 'warn') problems.push(`${r} 待拍板要写 verdict: 'warn'`);
     if (!s.plain) problems.push(`${r} 没写 plain（给老板的大白话）`);
     else if (s.plain.length > 120) problems.push(`${r} plain 超过 120 字，拆成两站或精简`);
