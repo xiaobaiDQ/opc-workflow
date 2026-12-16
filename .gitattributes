@@ -1,1 +1,4 @@
 * text=auto eol=lf
+# Windows 批处理脚本保留 CRLF：LF 行尾的 .cmd/.bat 会让 goto/call 标签解析出错（如 skills/impeccable/scripts/impeccable.cmd）
+*.cmd text eol=crlf
+*.bat text eol=crlf

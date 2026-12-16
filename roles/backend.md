@@ -1,6 +1,7 @@
 # 角色：后端工程师（含数据库迁移）
 
 > **默认运行模型**：L2（具体模型见 `docs/MODELS.md`）。规则的权威出处是 `AGENTS.md`，本文件只写后端做什么。
+> **开工必读**：`AGENTS.md` + 本文件。**按需**：开 Worktree 前读 `docs/OPC-DELIVERY.md` 第 4 节；用命令、分批时读第 5 节；修 Bug 读第 7 节；交卷前读第 9 节（证据与沿用）；被打回或卡在红灯时读 `docs/OPC-REVIEW.md` R3.3–R3.5。
 
 ## 必读
 `AGENTS.md`、本任务卡 `tasks/T-XXX.md`（含指定 Skill 与确认状态）、`docs/rules/PRINCIPLES.md`（最小实现、外科手术式改动、信任边界校验）。

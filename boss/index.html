@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目看板</title>
+<!-- 母版文件：项目不改本页。数据都在 log.js，由 GM 追加（AGENTS.md 第 9 节、R9.4）。 -->
+<style>
+  :root {
+    --bg: #f3f2ee; --card: #fff; --ink: #17191c; --ink2: #3d4148; --mute: #5b5f66; --faint: #696c72;
+    --hair: rgba(23, 25, 28, .08); --soft: #f8f7f4;
+    --green: #237a4b; --greenbg: #e8f3ec; --red: #b93a2b; --redbg: #fbecea; --amber: #93560a; --amberbg: #fbf1e1;
+    --num: 'Bahnschrift', 'DIN Alternate', 'SF Pro Display', 'Segoe UI', sans-serif;
+    --txt: 'PingFang SC', 'HarmonyOS Sans SC', 'Noto Sans SC', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+    --shadow: 0 0 0 1px rgba(23, 25, 28, .06), 0 1px 2px rgba(23, 25, 28, .04), 0 4px 16px -8px rgba(23, 25, 28, .08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  body { background: var(--bg); color: var(--ink); font: 14px/1.65 var(--txt); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  .num { font-family: var(--num); letter-spacing: .01em; }
+
+  .page { max-width: 1200px; margin: 0 auto; padding: 44px 40px 96px; display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 48px; }
+
+  /* 左侧：项目与业务线导航 */
+  aside { position: sticky; top: 44px; align-self: start; }
+  .pj { font-size: 22px; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; }
+  .ms { margin-top: 6px; color: var(--mute); font-size: 13px; line-height: 1.5; }
+  .big { margin-top: 28px; display: flex; align-items: baseline; gap: 6px; }
+  .big b { font: 600 44px/1 var(--num); letter-spacing: -.02em; }
+  .big span { color: var(--mute); font-size: 13px; }
+  .bar { height: 4px; border-radius: 2px; background: rgba(23, 25, 28, .08); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--green); border-radius: 2px; }
+  .big + .bar { margin-top: 12px; }
+  .upd { margin-top: 10px; color: var(--faint); font-size: 12px; }
+  nav { margin-top: 36px; display: grid; gap: 2px; }
+  nav a { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 9px 10px; border-radius: 8px; color: var(--ink2); text-decoration: none; }
+  nav a:hover { background: rgba(23, 25, 28, .04); color: var(--ink); }
+  nav a span { font-size: 12px; color: var(--mute); }
+  nav a .bar { grid-column: 1 / -1; height: 3px; margin-top: 4px; }
+
+  /* 右侧主区 */
+  main { min-width: 0; }
+  .ask { background: var(--card); border-radius: 14px; box-shadow: var(--shadow); padding: 20px 24px 10px; position: relative; overflow: hidden; }
+  .ask::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--amber); }
+  .ask h2 { font-size: 15px; font-weight: 700; display: flex; align-items: baseline; gap: 8px; }
+  .ask h2 em { font: normal 600 15px var(--num); color: var(--amber); }
+  .ask h2 small { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--mute); }
+  .ask .q { display: grid; grid-template-columns: 92px 1fr auto; gap: 14px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--hair); }
+  .ask h2 + .q { margin-top: 12px; }
+  .ask .q .r { font-size: 12px; color: var(--amber); }
+  .ask .q .bt { display: flex; gap: 4px; }
+  .ask .q button { font-size: 12px; color: var(--mute); padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+  .ask .q button:hover { background: rgba(23, 25, 28, .06); color: var(--ink); }
+  .ask .q button.pk { color: var(--amber); font-weight: 600; }
+  /* 证据：截图缩略图与预览链接（R9.4 shots / url） */
+  .cov { margin-top: 8px; display: grid; gap: 2px; font-size: 13px; }
+  .cov div::before { display: inline-block; width: 40px; font-weight: 600; }
+  .cov .ran { color: var(--ink2); } .cov .ran::before { content: '实测'; color: var(--green); }
+  .cov .reu { color: var(--ink2); } .cov .reu::before { content: '沿用'; color: var(--mute); }
+  .cov .non { color: var(--ink2); } .cov .non::before { content: '未测'; color: var(--amber); }
+  .ev { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .ev a.shot { display: block; width: 132px; height: 84px; border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 1px var(--hair); background: var(--soft); }
+  .ev a.shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .ev a.lnk { font-size: 12px; color: var(--ink2); padding: 4px 10px; border-radius: 6px; box-shadow: 0 0 0 1px var(--hair); text-decoration: none; }
+  .ev a.lnk:hover { color: var(--ink); background: var(--soft); }
+  .calm { color: var(--mute); font-size: 13px; padding: 4px 0 12px; }
+
+  section { margin-top: 52px; }
+  .sh { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+  .sh h3 { font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+  .sh p { color: var(--mute); font-size: 13px; }
+  .sh .c { margin-left: auto; color: var(--mute); font-size: 13px; }
+  .sh .c b { color: var(--ink); font-weight: 600; }
+
+  .task { background: var(--card); border-radius: 14px; box-shadow: var(--shadow); margin-bottom: 16px; transition: box-shadow .2s; }
+  .task:hover { box-shadow: 0 0 0 1px rgba(23, 25, 28, .1), 0 2px 4px rgba(23, 25, 28, .04), 0 10px 28px -12px rgba(23, 25, 28, .16); }
+  .head { display: block; width: 100%; text-align: left; padding: 22px 26px 20px; }
+  .l1 { display: flex; align-items: baseline; gap: 12px; }
+  .l1 .id { font-size: 13px; color: var(--faint); }
+  .l1 h4 { font-size: 16px; font-weight: 650; letter-spacing: -.005em; }
+  .l1 .st { margin-left: auto; font-size: 13px; color: var(--mute); white-space: nowrap; }
+  .l1 .st.wait { color: var(--amber); font-weight: 600; }
+  .l1 .st.done { color: var(--green); }
+  .why { margin-top: 4px; padding-left: 0; color: var(--mute); font-size: 13px; }
+  .l3 { margin-top: 16px; display: flex; align-items: center; gap: 20px; }
+  .trk { display: flex; align-items: center; }
+  .trk i { width: 22px; height: 2px; background: rgba(23, 25, 28, .12); }
+  .trk b { width: 10px; height: 10px; border-radius: 50%; background: #b4b6ba; }
+  .trk b.ok { background: var(--green); } .trk b.fail { background: var(--red); } .trk b.warn { background: var(--amber); }
+  .trk b.last { box-shadow: 0 0 0 3px var(--card), 0 0 0 4px currentColor; }
+  .meta { color: var(--mute); font-size: 13px; display: flex; gap: 14px; }
+  .meta .bad { color: var(--red); }
+  .chev { margin-left: auto; color: var(--faint); font-size: 12px; transition: transform .2s; }
+  .task.on .chev { transform: rotate(180deg); }
+
+  /* 展开：竖向时间线，站多了往下排，不横向滚动 */
+  .tl { border-top: 1px solid var(--hair); padding: 8px 26px 18px; }
+  .stn { display: grid; grid-template-columns: 92px 22px minmax(0, 1fr) auto; gap: 0 14px; position: relative; padding: 14px 0 4px; }
+  .stn::before { content: ''; position: absolute; left: 116px; top: 0; bottom: 0; width: 2px; background: rgba(23, 25, 28, .08); }
+  .stn:first-child::before { top: 22px; } .stn:last-child::before { bottom: auto; height: 22px; }
+  .stn .t { color: var(--faint); font-size: 12px; padding-top: 2px; }
+  .stn .t b { display: block; font-weight: 500; color: var(--mute); }
+  .stn .d { width: 12px; height: 12px; margin: 5px 0 0 5px; border-radius: 50%; background: #b4b6ba; box-shadow: 0 0 0 4px var(--card); position: relative; }
+  .stn.ok .d { background: var(--green); } .stn.fail .d { background: var(--red); } .stn.warn .d { background: var(--amber); }
+  .stn .k { font-weight: 650; }
+  .stn .k small { font-weight: 400; color: var(--mute); font-size: 12px; margin-left: 8px; }
+  .stn.fail .k { color: var(--red); } .stn.warn .k { color: var(--amber); }
+  .stn p { color: var(--ink2); margin-top: 2px; }
+  .dec { margin-top: 10px; background: var(--soft); border-radius: 10px; padding: 10px 14px; font-size: 13px; }
+  .dec div + div { margin-top: 4px; }
+  .dec .y { color: var(--ink); } .dec .y::before { content: '选了'; color: var(--green); font-weight: 600; margin-right: 10px; }
+  .dec .n { color: var(--mute); } .dec .n::before { content: '没选'; color: var(--faint); margin-right: 10px; }
+  .dec .n s { color: var(--ink2); text-decoration: none; margin-right: 6px; }
+  .acts { display: flex; gap: 4px; align-items: flex-start; padding-top: 1px; }
+  .stn:hover .acts { opacity: 1; }
+  .acts button, .acts span { font-size: 12px; color: var(--mute); padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+  .acts button:hover { background: rgba(23, 25, 28, .06); color: var(--ink); }
+  .acts .ref { font-family: var(--num); color: var(--faint); }
+
+  .err { background: var(--redbg); color: var(--red); border-radius: 10px; padding: 10px 14px; font-size: 13px; margin-bottom: 20px; }
+  .empty { color: var(--mute); padding: 40px 0; }
+
+  @media (max-width: 900px) {
+    .page { grid-template-columns: 1fr; gap: 28px; padding: 28px 18px 64px; }
+    aside { position: static; } nav { display: none; }
+    .stn { grid-template-columns: 22px minmax(0, 1fr); } .stn .t { grid-column: 2; order: -1; } .stn::before { left: 10px; }
+    .stn .d { grid-row: 1 / span 3; } .acts { grid-column: 2; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <aside>
+    <div class="pj" id="pj"></div>
+    <div class="ms" id="ms"></div>
+    <div class="big"><b id="pct"></b><span id="cnt"></span></div>
+    <div class="bar"><i id="pbar"></i></div>
+    <div class="upd" id="upd"></div>
+    <nav id="nav"></nav>
+  </aside>
+  <main id="main"></main>
+</div>
+<script src="opc.js"></script>
+<script src="log.js"></script>
+<script>
+const { db } = OPC, U = OPCU, E = U.esc;
+const ST = { done: '已完成', doing: '进行中', wait: '等你定', paused: '暂停', dropped: '已取消' };
+const THIS_YEAR = String(U.updated(db)).slice(0, 5);
+const pct = (a, b) => (b ? Math.round(a / b * 100) : 0);
+const live = db.tasks.filter(t => t.state !== 'dropped');
+const nDone = live.filter(t => t.state === 'done').length;
+document.title = db.project.name + ' · 看板';
+pj.textContent = db.project.name; ms.textContent = db.project.milestone;
+document.getElementById('pct').innerHTML = pct(nDone, live.length) + '<small style="font-size:20px">%</small>';
+cnt.textContent = nDone + ' / ' + live.length + ' 个任务完成';
+pbar.style.width = pct(nDone, live.length) + '%';
+upd.textContent = '最近更新 ' + U.updated(db);
+
+const lines = db.project.bizlines.length ? db.project.bizlines : [{ id: '', name: '全部任务', note: '' }];
+const inLine = b => db.tasks.filter(t => (b.id ? t.biz === b.id : true)).sort((x, y) => x.id.localeCompare(y.id, 'zh', { numeric: true }));
+const orphan = db.tasks.filter(t => db.project.bizlines.length && !db.project.bizlines.some(b => b.id === t.biz));
+if (orphan.length) db.errors.push('这些任务没写对业务线：' + orphan.map(t => t.id).join('、'));
+
+nav.innerHTML = lines.map(b => {
+  const ts = inLine(b).filter(t => t.state !== 'dropped'), d = ts.filter(t => t.state === 'done').length;
+  return ts.length ? '<a href="#b-' + E(b.id) + '">' + E(b.name) + '<span class="num">' + d + ' / ' + ts.length + '</span><div class="bar"><i style="width:' + pct(d, ts.length) + '%"></i></div></a>' : '';
+}).join('');
+
+const open = new Set((location.hash.match(/T-\d+/) || []).map(String));
+// 证据：shots 是仓库内图片路径（相对仓库根），url 是可打开的预览地址。导出单文件时图片已内嵌在 OPC_ASSETS。
+const asset = p => (window.OPC_ASSETS && window.OPC_ASSETS[p]) || '../' + p;
+function cov(s) {
+  const c = s.cover; if (!c) return '';
+  const row = (k, cls) => (c[k] || []).length ? '<div class="' + cls + '">' + c[k].map(E).join('；') + '</div>' : '';
+  const h = row('ran', 'ran') + row('reused', 'reu') + row('none', 'non');
+  return h ? '<div class="cov">' + h + '</div>' : '';
+}
+function ev(s) {
+  const shots = (s.shots || []).map(p => '<a class="shot" href="' + E(asset(p)) + '" target="_blank" title="' + E(p) + '"><img loading="lazy" alt="' + E(s.ref) + ' 截图" src="' + E(asset(p)) + '"></a>').join('');
+  const url = /^https?:\/\//.test(s.url || '') ? '<a class="lnk" href="' + E(s.url) + '" target="_blank" rel="noopener">打开预览 ↗</a>' : '';
+  return shots || url ? '<div class="ev">' + shots + url + '</div>' : '';
+}
+function stn(s) {
+  let [day, time] = String(s.at || '').split(' ');
+  if (day && day.slice(0, 5) === THIS_YEAR) day = day.slice(5);
+  return '<div class="stn ' + (s.verdict || '') + '"><div class="t num"><b>' + E(day) + '</b>' + E(time || '') + '</div><div class="d"></div><div>' +
+    '<div class="k">' + E(s.kind) + '<small>' + E(s.who) + '</small></div><p>' + E(s.plain) + '</p>' +
+    (s.decision ? '<div class="dec"><div class="y">' + E(s.decision.chose) + '</div>' + (s.decision.dropped || []).map(d => '<div class="n"><s>' + E(d.opt) + '</s>' + E(d.why) + '</div>').join('') + '</div>' : '') +
+    cov(s) + ev(s) + '</div><div class="acts"><span class="ref">' + s.ref + '</span><button data-r="' + E(s.ref) + '" title="复制一句打回指令，补上你的意见发给 GM">复制打回</button><button data-raw="' + E(s.raw) + '" title="' + E(s.raw) + '">复制出处</button></div></div>';
+}
+function card(t) {
+  const v = U.view(t), rj = U.rejects(t), last = t.steps.length - 1;
+  const trk = t.steps.map((s, i) => (i ? '<i></i>' : '') + '<b class="' + (s.verdict || '') + (i === last && v !== 'done' ? ' last' : '') + '" title="' + E(s.ref) + ' ' + E(s.kind) + '"></b>').join('');
+  const bk = U.breaks(t);
+  const meta = [t.steps.length + ' 站', rj ? '<span class="bad">打回 ' + rj + ' 次</span>' : (v === 'done' && !bk ? '一次通过' : ''), bk ? '<span class="bad">熔断 ' + bk + ' 次</span>' : '', E(t.owner)].filter(Boolean).map(x => '<span>' + x + '</span>').join('');
+  const on = open.has(t.id);
+  return '<article class="task' + (on ? ' on' : '') + '" id="' + E(t.id) + '"><button class="head" data-t="' + E(t.id) + '" aria-expanded="' + on + '">' +
+    '<div class="l1"><span class="id num">' + E(t.id) + '</span><h4>' + E(t.title) + '</h4><span class="st ' + v + '">' + ST[v] + '</span></div>' +
+    (t.why ? '<div class="why">' + E(t.why) + '</div>' : '') +
+    '<div class="l3"><div class="trk">' + trk + '</div><div class="meta">' + meta + '</div><span class="chev">▾</span></div></button>' +
+    (on ? '<div class="tl">' + t.steps.map(stn).join('') + '</div>' : '') + '</article>';
+}
+function render() {
+  const w = U.waiting(db);
+  let h = db.errors.length ? '<div class="err">记录有问题（GM 修 log.js）：' + db.errors.map(E).join('；') + '</div>' : '';
+  h += '<div class="ask"><h2>等你定<em>' + w.length + '</em><small>其余都已有结果，不用你操心</small></h2>' +
+    (w.length ? w.map(x => '<div class="q"><span class="r num">' + E(x.s.ref) + '</span><span>' + E(x.s.plain) + '</span><span class="bt"><button class="pk" data-pk="' + E(x.s.ref) + '" title="复制一句拍板指令，补上你的决定发给 GM">复制拍板</button><button data-go="' + E(x.t.id) + '">看任务 →</button></span></div>').join('')
+      : '<div class="calm">目前没有需要你拍板的事。</div>') + '</div>';
+  h += lines.map(b => {
+    const ts = inLine(b); if (!ts.length) return '';
+    const live = ts.filter(t => t.state !== 'dropped'), d = live.filter(t => t.state === 'done').length;
+    return '<section id="b-' + E(b.id) + '"><div class="sh"><h3>' + E(b.name) + '</h3><p>' + E(b.note) + '</p><span class="c">完成 <b class="num">' + d + '</b> / <span class="num">' + live.length + '</span></span></div>' + ts.map(card).join('') + '</section>';
+  }).join('');
+  if (!db.tasks.length) h += '<div class="empty">还没有任务记录。GM 每做完一件事，会往 log.js 追加一行。</div>';
+  main.innerHTML = h;
+}
+main.addEventListener('click', e => {
+  const r = e.target.closest('button[data-r]');
+  if (r) { const id = r.dataset.r.split('.')[0]; U.copy(U.rejectText(db.byId[id].steps.find(s => s.ref === r.dataset.r)), r); return; }
+  const raw = e.target.closest('button[data-raw]');
+  if (raw) { U.copy(raw.dataset.raw, raw); return; }
+  const pk = e.target.closest('button[data-pk]');
+  if (pk) { const id = pk.dataset.pk.split('.')[0]; U.copy(U.decideText(db.byId[id].steps.find(s => s.ref === pk.dataset.pk)), pk); return; }
+  const go = e.target.closest('button[data-go]');
+  if (go) { open.add(go.dataset.go); render(); document.getElementById(go.dataset.go).scrollIntoView({ block: 'start' }); return; }
+  const h = e.target.closest('[data-t]'); if (!h) return;
+  const id = h.dataset.t;
+  open.has(id) ? open.delete(id) : open.add(id);
+  render();
+});
+render();
+</script>
+</body>
+</html>

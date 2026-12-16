@@ -1,6 +1,6 @@
 ﻿param(
     [Parameter(Mandatory=$true, Position=0)]
-    [ValidateSet("hooks-install", "tasks-check", "structure-check", "worktree-init", "worktree-check", "memory-check", "setup", "dev", "quick", "test", "lint", "retest", "contract-check", "prd-check", "db-migrate", "diagnose", "check")]
+    [ValidateSet("hooks-install", "tasks-check", "boss-check", "boss-export", "rules-check", "structure-check", "worktree-init", "worktree-check", "memory-check", "setup", "dev", "quick", "test", "lint", "retest", "contract-check", "prd-check", "db-migrate", "diagnose", "check")]
     [string]$Target,
     [Parameter(Mandatory=$false, Position=1)]
     [string]$Name = ""
@@ -24,10 +24,30 @@ function Invoke-WorktreeInit {
 
 function Invoke-HooksInstall {
     git config core.hooksPath .githooks
+    $mainBranch = git config opc.mainBranch
+    if ([string]::IsNullOrWhiteSpace($mainBranch)) { $mainBranch = 'main' }
+    # 主分支合并默认 --no-ff：快进合并不触发合并门禁（pre-merge-commit）
+    git config "branch.$mainBranch.mergeoptions" --no-ff
 }
 
 function Invoke-TasksCheck {
     if ([string]::IsNullOrWhiteSpace($Name)) { node scripts/check-tasks.mjs . } else { node scripts/check-tasks.mjs . $Name }
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
+function Invoke-RulesCheck {
+    node scripts/check-rules.mjs .
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
+function Invoke-BossCheck {
+    node scripts/check-boss.mjs .
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
+function Invoke-BossExport {
+    Invoke-BossCheck
+    node scripts/export-boss.mjs .
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
@@ -105,6 +125,9 @@ function Invoke-DbMigrate {
 switch ($Target) {
     "hooks-install"  { Invoke-HooksInstall }
     "tasks-check"    { Invoke-TasksCheck }
+    "boss-check"     { Invoke-BossCheck }
+    "rules-check"    { Invoke-RulesCheck }
+    "boss-export"    { Invoke-BossExport }
     "structure-check" { Invoke-StructureCheck }
     "worktree-init"  { Invoke-WorktreeInit }
     "worktree-check" { Invoke-WorktreeCheck }

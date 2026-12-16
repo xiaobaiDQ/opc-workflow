@@ -1,6 +1,6 @@
 # OPC 多 Agent 工作流模板（Orca 多执行器版）
 
-一人公司（OPC）+ 一支按需调度的 AI 团队：**GM（总经理）、Architect（架构）、QA（独立审查官）、Backend（后端含 DB）、Frontend（前端）、Helper（小伙计 — L3 杂活与只读探路）**，另配选配上游 **PM（产品经理）**、选配 **Designer（UI/视觉设计师）** 与选配专科 **Embedded（嵌入式）/ Blender3D（3D 建模）**。
+一人公司（OPC）+ 一支按需调度的 AI 团队：**GM（总经理）、Architect（架构）、QA（独立审查官）、Backend（后端含 DB）、Frontend（前端）、Helper（小伙计 — L3 杂活与只读探路）**，另配选配上游 **PM（产品经理）**、选配 **Designer（UI/视觉设计师）**、有用户界面时启用的 **User Tester（体验官，按用户画像盲走查）** 与选配专科 **Embedded（嵌入式）/ Blender3D（3D 建模）**。
 
 > **所有规则只在 [AGENTS.md](AGENTS.md) 定义**（风险分级、授权、熔断、缺陷修复、红线、验证分层、高危/禁改）。本文件只讲怎么用，不重复规则。
 
@@ -14,7 +14,7 @@
    > 你是本项目的 **gm**。先读 `AGENTS.md` 和 `roles/gm.md`，和我一起确认 `docs/PRD.md`，然后拆任务写入 `tasks/board.md` 与 `tasks/T-XXX.md`，为每个任务定风险等级、模型档位和启动指令。
 2. **底座（Architect）**：脚手架 T-001 与契约，合入 `main` 后才能并行。
 3. **并行编码**：从最新 `main` 为每个任务开 Worktree，运行 `make worktree-init`（Windows：`./scripts/run.ps1 worktree-init`），按任务卡选定的执行器（Claude Code / Codex / Antigravity / OpenCode / Orca Bot）派发第 1 节的启动指令。
-4. **审查与合并**：QA 写结论，GM 复核等级。**绿灯 GM 直接合并并事后汇报；黄/红灯由你单独确认才合并。**
+4. **审查与合并**：QA 写结论，有用户界面的改动另由体验官按用户画像盲走查，GM 复核等级。**绿灯 GM 直接合并并事后汇报；黄灯审查通过、门禁全绿且没有要你定的事时 GM 也直接合并并事后汇报，否则交你确认；红灯一律由你单独确认才合并。** 进度、决策和打回记录都在老板看板 `boss/index.html`。
 
 > 绿灯小改动可免任务卡，走临时分支（见 `AGENTS.md` 第 3 节）。红灯任务在你确认方案前不会派给 L2。
 
@@ -22,7 +22,7 @@
 ```text
 AGENTS.md / CLAUDE.md     总规则（唯一权威出处）
 OPC-VERSION / CHANGELOG.md 母版版本与变更记录；项目同步方法见 docs/SYNC.md
-roles/                    10 份角色说明书（gm / architect / backend / frontend / qa / helper，及选配 pm / designer / embedded / blender3d）
+roles/                    11 份角色说明书（gm / architect / backend / frontend / qa / helper，及选配 pm / designer / user-tester / embedded / blender3d）
 docs/PRD.md               产品需求（写完跑 prd-check 校验格式）
 docs/research/            需求挖掘、竞品对比与数据复盘（选配 PM 维护）
 docs/MODELS.md            L1/L2/L3 → 各执行器实际可用模型或 Orca Bot 映射
@@ -30,9 +30,13 @@ docs/ORCA-BOTS.md         Orca 团队 Bot 配置清单、窗口管理与分项�
 docs/SKILLS.md            项目级 Skill 管理总表（来源、角色、各执行器实测状态）
 skills/                   项目实际安装的 Skill 目录（扁平存放 skills/<名>/SKILL.md，内置 grill-me）
 docs/STACK.md             技术栈与决策记录
+docs/OPC-REVIEW.md        规则细则：授权、审查、体验走查、轻量通道、大测（GM/QA/架构/体验官必读）
+docs/OPC-DELIVERY.md      规则细则：派单、Git、命令与验证、实测证据、结构治理（执行者必读）
+docs/OPC-BOSS.md          规则细则：老板看板写法（GM 必读）
 docs/rules/               通用编码规范只读快照（PRINCIPLES / WORKFLOW / RESEARCH / HANDOVER）
 tasks/board.md            任务总表（仅 GM 维护）
 tasks/000-template.md     任务卡模板
+boss/index.html           老板看板：双击打开，按业务线看进度、决策与打回记录（数据在 boss/log.js，仅 GM 追加）
 contracts/openapi.yaml    接口契约
 db/migrations/            数据库迁移
 Makefile / scripts/run.ps1   统一命令入口（两份实现，必须同步）
