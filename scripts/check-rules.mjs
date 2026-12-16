@@ -8,7 +8,7 @@ import { join, relative } from 'node:path';
 
 const root = process.argv.slice(2).find(a => !a.startsWith('--')) || '.';
 const CORE_MAX = 12 * 1024;                       // 核心上限；要调高须老板同意
-const MODULES = ['docs/OPC-REVIEW.md', 'docs/OPC-DELIVERY.md', 'docs/OPC-BOSS.md'];
+const MODULES = ['docs/OPC-REVIEW.md', 'docs/OPC-DELIVERY.md', 'docs/OPC-BOSS.md', 'docs/OPC-GM.md'];
 const SCAN_DIRS = ['roles', 'docs', 'tasks', 'scripts', '.githooks', 'boss'];
 const SCAN_FILES = ['AGENTS.md', 'README.md', 'CLAUDE.md', 'Makefile'];
 const SKIP = /(^|\/)(CHANGELOG\.md|FEEDBACK\.md|reviews\/|node_modules\/|check-rules\.mjs$)/;
