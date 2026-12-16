@@ -46,11 +46,19 @@
   .ask h2 { font-size: 15px; font-weight: 700; display: flex; align-items: baseline; gap: 8px; }
   .ask h2 em { font: normal 600 15px var(--num); color: var(--amber); }
   .ask h2 small { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--mute); }
-  .ask a { display: grid; grid-template-columns: 92px 1fr auto; gap: 14px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--hair); color: var(--ink); text-decoration: none; }
-  .ask h2 + a { margin-top: 12px; }
-  .ask a .r { font-size: 12px; color: var(--amber); }
-  .ask a .go { font-size: 12px; color: var(--mute); }
-  .ask a:hover .go { color: var(--ink); }
+  .ask .q { display: grid; grid-template-columns: 92px 1fr auto; gap: 14px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--hair); }
+  .ask h2 + .q { margin-top: 12px; }
+  .ask .q .r { font-size: 12px; color: var(--amber); }
+  .ask .q .bt { display: flex; gap: 4px; }
+  .ask .q button { font-size: 12px; color: var(--mute); padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+  .ask .q button:hover { background: rgba(23, 25, 28, .06); color: var(--ink); }
+  .ask .q button.pk { color: var(--amber); font-weight: 600; }
+  /* 证据：截图缩略图与预览链接（R9.4 shots / url） */
+  .ev { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .ev a.shot { display: block; width: 132px; height: 84px; border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 1px var(--hair); background: var(--soft); }
+  .ev a.shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .ev a.lnk { font-size: 12px; color: var(--ink2); padding: 4px 10px; border-radius: 6px; box-shadow: 0 0 0 1px var(--hair); text-decoration: none; }
+  .ev a.lnk:hover { color: var(--ink); background: var(--soft); }
   .calm { color: var(--mute); font-size: 13px; padding: 4px 0 12px; }
 
   section { margin-top: 52px; }
@@ -155,13 +163,20 @@ nav.innerHTML = lines.map(b => {
 }).join('');
 
 const open = new Set((location.hash.match(/T-\d+/) || []).map(String));
+// 证据：shots 是仓库内图片路径（相对仓库根），url 是可打开的预览地址。导出单文件时图片已内嵌在 OPC_ASSETS。
+const asset = p => (window.OPC_ASSETS && window.OPC_ASSETS[p]) || '../' + p;
+function ev(s) {
+  const shots = (s.shots || []).map(p => '<a class="shot" href="' + E(asset(p)) + '" target="_blank" title="' + E(p) + '"><img loading="lazy" alt="' + E(s.ref) + ' 截图" src="' + E(asset(p)) + '"></a>').join('');
+  const url = s.url ? '<a class="lnk" href="' + E(s.url) + '" target="_blank" rel="noopener">打开预览 ↗</a>' : '';
+  return shots || url ? '<div class="ev">' + shots + url + '</div>' : '';
+}
 function stn(s) {
   let [day, time] = String(s.at || '').split(' ');
   if (day && day.slice(0, 5) === THIS_YEAR) day = day.slice(5);
   return '<div class="stn ' + (s.verdict || '') + '"><div class="t num"><b>' + E(day) + '</b>' + E(time || '') + '</div><div class="d"></div><div>' +
     '<div class="k">' + E(s.kind) + '<small>' + E(s.who) + '</small></div><p>' + E(s.plain) + '</p>' +
     (s.decision ? '<div class="dec"><div class="y">' + E(s.decision.chose) + '</div>' + (s.decision.dropped || []).map(d => '<div class="n"><s>' + E(d.opt) + '</s>' + E(d.why) + '</div>').join('') + '</div>' : '') +
-    '</div><div class="acts"><span class="ref">' + s.ref + '</span><button data-r="' + s.ref + '" title="复制一句打回指令，补上你的意见发给 GM">复制打回</button><button data-raw="' + E(s.raw) + '" title="' + E(s.raw) + '">复制出处</button></div></div>';
+    ev(s) + '</div><div class="acts"><span class="ref">' + s.ref + '</span><button data-r="' + s.ref + '" title="复制一句打回指令，补上你的意见发给 GM">复制打回</button><button data-raw="' + E(s.raw) + '" title="' + E(s.raw) + '">复制出处</button></div></div>';
 }
 function card(t) {
   const v = U.view(t), rj = U.rejects(t), last = t.steps.length - 1;
@@ -178,7 +193,7 @@ function render() {
   const w = U.waiting(db);
   let h = db.errors.length ? '<div class="err">记录有问题（GM 修 log.js）：' + db.errors.map(E).join('；') + '</div>' : '';
   h += '<div class="ask"><h2>等你定<em>' + w.length + '</em><small>其余都已有结果，不用你操心</small></h2>' +
-    (w.length ? w.map(x => '<a href="#' + x.t.id + '" data-t="' + x.t.id + '"><span class="r num">' + x.s.ref + '</span><span>' + E(x.s.plain) + '</span><span class="go">看任务 →</span></a>').join('')
+    (w.length ? w.map(x => '<div class="q"><span class="r num">' + x.s.ref + '</span><span>' + E(x.s.plain) + '</span><span class="bt"><button class="pk" data-pk="' + x.s.ref + '" title="复制一句拍板指令，补上你的决定发给 GM">复制拍板</button><button data-go="' + x.t.id + '">看任务 →</button></span></div>').join('')
       : '<div class="calm">目前没有需要你拍板的事。</div>') + '</div>';
   h += lines.map(b => {
     const ts = inLine(b); if (!ts.length) return '';
@@ -193,11 +208,14 @@ main.addEventListener('click', e => {
   if (r) { const id = r.dataset.r.split('.')[0]; U.copy(U.rejectText(db.byId[id].steps.find(s => s.ref === r.dataset.r)), r); return; }
   const raw = e.target.closest('button[data-raw]');
   if (raw) { U.copy(raw.dataset.raw, raw); return; }
+  const pk = e.target.closest('button[data-pk]');
+  if (pk) { const id = pk.dataset.pk.split('.')[0]; U.copy(U.decideText(db.byId[id].steps.find(s => s.ref === pk.dataset.pk)), pk); return; }
+  const go = e.target.closest('button[data-go]');
+  if (go) { open.add(go.dataset.go); render(); document.getElementById(go.dataset.go).scrollIntoView({ block: 'start' }); return; }
   const h = e.target.closest('[data-t]'); if (!h) return;
   const id = h.dataset.t;
-  if (h.tagName === 'A') open.add(id); else open.has(id) ? open.delete(id) : open.add(id);
+  open.has(id) ? open.delete(id) : open.add(id);
   render();
-  if (h.tagName === 'A') { e.preventDefault(); document.getElementById(id).scrollIntoView({ block: 'start' }); }
 });
 render();
 </script>

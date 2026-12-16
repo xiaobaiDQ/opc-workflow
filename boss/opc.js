@@ -43,6 +43,7 @@
       return db.project.updated || last;
     },
     rejectText(s) { return '打回 ' + s.ref + '（' + s.who + '）：'; },
+    decideText(s) { return '拍板 ' + s.ref + '：'; },
     copy(text, btn) {
       const done = () => { const o = btn.textContent; btn.textContent = '已复制'; setTimeout(() => (btn.textContent = o), 1200); };
       if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, done); else done();

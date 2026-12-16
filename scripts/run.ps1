@@ -1,6 +1,6 @@
 ﻿param(
     [Parameter(Mandatory=$true, Position=0)]
-    [ValidateSet("hooks-install", "tasks-check", "boss-check", "structure-check", "worktree-init", "worktree-check", "memory-check", "setup", "dev", "quick", "test", "lint", "retest", "contract-check", "prd-check", "db-migrate", "diagnose", "check")]
+    [ValidateSet("hooks-install", "tasks-check", "boss-check", "boss-export", "structure-check", "worktree-init", "worktree-check", "memory-check", "setup", "dev", "quick", "test", "lint", "retest", "contract-check", "prd-check", "db-migrate", "diagnose", "check")]
     [string]$Target,
     [Parameter(Mandatory=$false, Position=1)]
     [string]$Name = ""
@@ -37,6 +37,12 @@ function Invoke-TasksCheck {
 
 function Invoke-BossCheck {
     node scripts/check-boss.mjs .
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
+function Invoke-BossExport {
+    Invoke-BossCheck
+    node scripts/export-boss.mjs .
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
@@ -115,6 +121,7 @@ switch ($Target) {
     "hooks-install"  { Invoke-HooksInstall }
     "tasks-check"    { Invoke-TasksCheck }
     "boss-check"     { Invoke-BossCheck }
+    "boss-export"    { Invoke-BossExport }
     "structure-check" { Invoke-StructureCheck }
     "worktree-init"  { Invoke-WorktreeInit }
     "worktree-check" { Invoke-WorktreeCheck }

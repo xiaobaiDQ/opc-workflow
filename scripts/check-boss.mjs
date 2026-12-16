@@ -3,7 +3,7 @@
 // 用法：node scripts/check-boss.mjs [仓库根，默认 .] [--staged]
 //   --staged  检查暂存区里的 boss/log.js（pre-commit 用），否则检查工作区
 // 只读：把 boss/opc.js 与 boss/log.js 放进隔离沙箱执行，不联网、不写文件。
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import vm from 'node:vm';
@@ -15,6 +15,10 @@ const read = rel => staged
   ? execFileSync('git', ['-C', root, 'show', ':' + rel], { encoding: 'utf8' })
   : readFileSync(join(root, rel), 'utf8');
 
+const hasFile = rel => {
+  if (!staged) return existsSync(join(root, rel));
+  try { execFileSync('git', ['-C', root, 'cat-file', '-e', ':' + rel], { stdio: 'ignore' }); return true; } catch { return false; }
+};
 const KINDS = ['决策', '完成一批', '审查', '体验', '打回', '返工', '待拍板', '拍板', '老板打回', '熔断', '合并', '更正', '取消'];
 const VERDICTS = ['ok', 'fail', 'warn'];
 const STATES = ['doing', 'done', 'paused', 'dropped'];
@@ -55,6 +59,16 @@ for (const t of db.tasks) {
     else if (s.plain.length > 120) problems.push(`${r} plain 超过 120 字，拆成两站或精简`);
     if (!s.raw) problems.push(`${r} 没写 raw（原文出处）`);
     if (s.decision && (!s.decision.chose || !Array.isArray(s.decision.dropped))) problems.push(`${r} decision 要写 { chose, dropped: [{ opt, why }] }`);
+    if (s.url && !/^https?:\/\//.test(s.url)) problems.push(`${r} url 要写完整地址（http:// 或 https:// 开头），发出前先实测能打开`);
+    if (s.shots !== undefined) {
+      if (!Array.isArray(s.shots)) problems.push(`${r} shots 要写成数组：['tasks/reviews/assets/...png']`);
+      else for (const p of s.shots) {
+        if (typeof p !== 'string' || !/\.(png|jpe?g|webp|gif)$/i.test(p)) { problems.push(`${r} 截图 ${p} 只支持 png/jpg/webp/gif`); continue; }
+        if (/^(\/|[a-z]:|\.\.)/i.test(p)) { problems.push(`${r} 截图 ${p} 要写仓库内相对路径`); continue; }
+        if (!hasFile(p)) problems.push(`${r} 截图 ${p} 不在仓库里（先把压缩过的截图提交到 tasks/reviews/assets/ 等目录）`);
+        else if (!staged && statSync(join(root, p)).size > 5 * 1024 * 1024) problems.push(`${r} 截图 ${p} 超过 5 MB，先压缩`);
+      }
+    }
   }
 }
 

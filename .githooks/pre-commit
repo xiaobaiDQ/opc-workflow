@@ -66,6 +66,12 @@ if echo "$files" | grep -qx 'boss/log.js' && [ -f scripts/check-boss.mjs ]; then
   node scripts/check-boss.mjs . --staged || fail "boss/log.js 记录写法不对（见上），改好后重新 git add。"
 fi
 
+# 3c. 收尾必须记老板看板（AGENTS.md 第 9 节）：主分支普通提交把任务卡改成 done，同一提交须给 boss/log.js 加 OPC.state(..., 'done')
+if [ "$branch" = "$main" ] && [ $merging = 0 ] && echo "$files" | grep -q '^tasks/' \
+   && [ -f scripts/check-boss-done.mjs ] && git cat-file -e :boss/log.js 2>/dev/null; then
+  node scripts/check-boss-done.mjs . || fail "任务收尾漏记老板看板（见上）。"
+fi
+
 # 4. 检查即将提交的版本（暂存区）：改了任务卡或正在合并时，done 不得留未验证；主分支上再核对看板
 if [ $merging = 1 ] || echo "$files" | grep -q '^tasks/'; then
   # 合并时只查卡片（看板由 GM 合并后 --fix 同步，避免互锁）；主分支普通提交再核对看板
