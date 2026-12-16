@@ -19,7 +19,7 @@ echo "$files" | grep -E '(^|/)\.env(\..+)?$' | grep -vE '(^|/)\.env\.example$' |
 # 2. 主分支只允许 GM 白名单文件直接提交（合并提交除外）
 if [ "$branch" = "$main" ] && [ $merging = 0 ]; then
   # 白名单：governance/main-allow.txt 每行一个正则（项目按自己的文件名调整），没有该文件用默认
-  allow='^(tasks/.+\.md|docs/(MODELS|PRD|HANDOVER)\.md)$'
+  allow='^(tasks/.+\.md|docs/(MODELS|PRD|HANDOVER)\.md|boss/log\.js)$'
   [ -f governance/main-allow.txt ] && allow=$(grep -vE '^[[:space:]]*(#|$)' governance/main-allow.txt | paste -sd '|' -)
   bad=$(echo "$files_white" | grep -vE "$allow" | grep .)
   [ -n "$bad" ] && fail "禁止直接在 $main 提交业务改动（AGENTS.md 第 4 节），请开分支/Worktree：
@@ -41,10 +41,11 @@ if [ -n "$branch" ] && [ "$branch" != "$main" ] && [ -n "$task" ] && opc_frozen 
 $code"
 fi
 
-# 3. 看板只能由 GM 在主分支改（含删除与改名）
-#    分支合并主分支时，主分支对看板的改动会出现在合并提交里：合并结果与任一父提交的看板相同即放行，
+# 3. 看板（tasks/board.md）与老板看板记录（boss/log.js）只能由 GM 在主分支改（含删除与改名）
+#    分支合并主分支时，主分支对它们的改动会出现在合并提交里：合并结果与任一父提交相同即放行，
 #    与两边都不同（分支夹带了自己的修改或删除）才拦
-if [ "$branch" != "$main" ] && echo "$files_white" | grep -qx 'tasks/board.md'; then
+for gm_file in tasks/board.md boss/log.js; do
+  { [ "$branch" != "$main" ] && echo "$files_white" | grep -qx "$gm_file"; } || continue
   # 另一个父提交：git commit 收尾的合并有 MERGE_HEAD；git merge 直接生成合并（pre-merge-commit）时还没有，
   # 从 GIT_REFLOG_ACTION（如 "merge main"）取，git pull 取 FETCH_HEAD；取不到就按普通提交拦
   mh=$(git rev-parse -q --verify MERGE_HEAD)
@@ -54,10 +55,15 @@ if [ "$branch" != "$main" ] && echo "$files_white" | grep -qx 'tasks/board.md'; 
       pull*) mh=$(git rev-parse -q --verify "FETCH_HEAD^{commit}") ;;
     esac
   fi
-  blob() { git rev-parse -q --verify "$1:tasks/board.md" 2>/dev/null; }
+  blob() { git rev-parse -q --verify "$1:$gm_file" 2>/dev/null; }
   if [ -z "$mh" ] || { [ "$(blob '')" != "$(blob HEAD)" ] && [ "$(blob '')" != "$(blob "$mh")" ]; }; then
-    fail "tasks/board.md 只能由 GM 在 $main 上修改；进展请写入自己的任务卡。"
+    fail "$gm_file 只能由 GM 在 $main 上修改；进展请写入自己的任务卡。"
   fi
+done
+
+# 3b. 老板看板记录写法检查（R9.4）：暂存了 boss/log.js 就查暂存区版本
+if echo "$files" | grep -qx 'boss/log.js' && [ -f scripts/check-boss.mjs ]; then
+  node scripts/check-boss.mjs . --staged || fail "boss/log.js 记录写法不对（见上），改好后重新 git add。"
 fi
 
 # 4. 检查即将提交的版本（暂存区）：改了任务卡或正在合并时，done 不得留未验证；主分支上再核对看板

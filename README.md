@@ -33,6 +33,7 @@ docs/STACK.md             技术栈与决策记录
 docs/rules/               通用编码规范只读快照（PRINCIPLES / WORKFLOW / RESEARCH / HANDOVER）
 tasks/board.md            任务总表（仅 GM 维护）
 tasks/000-template.md     任务卡模板
+boss/index.html           老板看板：双击打开，按业务线看进度、决策与打回记录（数据在 boss/log.js，仅 GM 追加）
 contracts/openapi.yaml    接口契约
 db/migrations/            数据库迁移
 Makefile / scripts/run.ps1   统一命令入口（两份实现，必须同步）

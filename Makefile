@@ -3,7 +3,7 @@
 #       修改任何命令时必须【同时】修改两个文件。分层定义见 AGENTS.md 第 5 节。
 # Windows PowerShell 若无 make，请直接运行: ./scripts/run.ps1 <target>
 
-.PHONY: diagnose structure-check hooks-install tasks-check worktree-init worktree-check memory-check setup dev quick test lint retest contract-check prd-check check db-migrate
+.PHONY: diagnose structure-check hooks-install tasks-check boss-check worktree-init worktree-check memory-check setup dev quick test lint retest contract-check prd-check check db-migrate
 
 # 新 Worktree 初始化：先准备 .env；脚手架完成前（无 .scaffold-ready 标记）只提示、不安装依赖。
 # 启用 .githooks 提交门禁（GM 在主仓执行一次，core.hooksPath 写在仓库配置里，所有 Worktree 共用）（禁直提主分支/禁 .env/提交信息格式/看板仅 GM/任务卡一致性）。
@@ -13,6 +13,10 @@ hooks-install:
 # 任务卡与看板一致性：done 不得留未验证；看板状态须与卡片一致（GM 用 ARGS=--fix 以卡片为准同步看板，但不降级看板上的 done）。
 tasks-check:
 	node scripts/check-tasks.mjs . $(ARGS)
+
+# 老板看板记录写法检查（R9.4）：GM 追加 boss/log.js 后跑。
+boss-check:
+	node scripts/check-boss.mjs .
 
 # 结构棘轮：坏指标只减不增（AGENTS.md 第 10 节）。ARGS=--report 出体检清单，--update 下调基线，--init 首次建基线。
 structure-check:

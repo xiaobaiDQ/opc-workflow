@@ -1,6 +1,6 @@
 ﻿param(
     [Parameter(Mandatory=$true, Position=0)]
-    [ValidateSet("hooks-install", "tasks-check", "structure-check", "worktree-init", "worktree-check", "memory-check", "setup", "dev", "quick", "test", "lint", "retest", "contract-check", "prd-check", "db-migrate", "diagnose", "check")]
+    [ValidateSet("hooks-install", "tasks-check", "boss-check", "structure-check", "worktree-init", "worktree-check", "memory-check", "setup", "dev", "quick", "test", "lint", "retest", "contract-check", "prd-check", "db-migrate", "diagnose", "check")]
     [string]$Target,
     [Parameter(Mandatory=$false, Position=1)]
     [string]$Name = ""
@@ -28,6 +28,11 @@ function Invoke-HooksInstall {
 
 function Invoke-TasksCheck {
     if ([string]::IsNullOrWhiteSpace($Name)) { node scripts/check-tasks.mjs . } else { node scripts/check-tasks.mjs . $Name }
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
+function Invoke-BossCheck {
+    node scripts/check-boss.mjs .
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
@@ -105,6 +110,7 @@ function Invoke-DbMigrate {
 switch ($Target) {
     "hooks-install"  { Invoke-HooksInstall }
     "tasks-check"    { Invoke-TasksCheck }
+    "boss-check"     { Invoke-BossCheck }
     "structure-check" { Invoke-StructureCheck }
     "worktree-init"  { Invoke-WorktreeInit }
     "worktree-check" { Invoke-WorktreeCheck }
