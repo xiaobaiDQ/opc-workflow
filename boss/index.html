@@ -187,7 +187,7 @@ function stn(s) {
   return '<div class="stn ' + (s.verdict || '') + '"><div class="t num"><b>' + E(day) + '</b>' + E(time || '') + '</div><div class="d"></div><div>' +
     '<div class="k">' + E(s.kind) + '<small>' + E(s.who) + '</small></div><p>' + E(s.plain) + '</p>' +
     (s.decision ? '<div class="dec"><div class="y">' + E(s.decision.chose) + '</div>' + (s.decision.dropped || []).map(d => '<div class="n"><s>' + E(d.opt) + '</s>' + E(d.why) + '</div>').join('') + '</div>' : '') +
-    cov(s) + ev(s) + '</div><div class="acts"><span class="ref">' + s.ref + '</span><button data-r="' + E(s.ref) + '" title="复制一句打回指令，补上你的意见发给 GM">复制打回</button><button data-raw="' + E(s.raw) + '" title="' + E(s.raw) + '">复制出处</button></div></div>';
+    cov(s) + ev(s) + '</div><div class="acts"><span class="ref">' + E(s.ref) + '</span><button data-r="' + E(s.ref) + '" title="复制一句打回指令，补上你的意见发给 GM">复制打回</button><button data-raw="' + E(s.raw) + '" title="' + E(s.raw) + '">复制出处</button></div></div>';
 }
 function card(t) {
   const v = U.view(t), rj = U.rejects(t), last = t.steps.length - 1;
