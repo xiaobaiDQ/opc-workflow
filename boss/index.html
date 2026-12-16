@@ -54,6 +54,11 @@
   .ask .q button:hover { background: rgba(23, 25, 28, .06); color: var(--ink); }
   .ask .q button.pk { color: var(--amber); font-weight: 600; }
   /* 证据：截图缩略图与预览链接（R9.4 shots / url） */
+  .cov { margin-top: 8px; display: grid; gap: 2px; font-size: 13px; }
+  .cov div::before { display: inline-block; width: 40px; font-weight: 600; }
+  .cov .ran { color: var(--ink2); } .cov .ran::before { content: '实测'; color: var(--green); }
+  .cov .reu { color: var(--ink2); } .cov .reu::before { content: '沿用'; color: var(--mute); }
+  .cov .non { color: var(--ink2); } .cov .non::before { content: '未测'; color: var(--amber); }
   .ev { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .ev a.shot { display: block; width: 132px; height: 84px; border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 1px var(--hair); background: var(--soft); }
   .ev a.shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
@@ -165,6 +170,12 @@ nav.innerHTML = lines.map(b => {
 const open = new Set((location.hash.match(/T-\d+/) || []).map(String));
 // 证据：shots 是仓库内图片路径（相对仓库根），url 是可打开的预览地址。导出单文件时图片已内嵌在 OPC_ASSETS。
 const asset = p => (window.OPC_ASSETS && window.OPC_ASSETS[p]) || '../' + p;
+function cov(s) {
+  const c = s.cover; if (!c) return '';
+  const row = (k, cls) => (c[k] || []).length ? '<div class="' + cls + '">' + c[k].map(E).join('；') + '</div>' : '';
+  const h = row('ran', 'ran') + row('reused', 'reu') + row('none', 'non');
+  return h ? '<div class="cov">' + h + '</div>' : '';
+}
 function ev(s) {
   const shots = (s.shots || []).map(p => '<a class="shot" href="' + E(asset(p)) + '" target="_blank" title="' + E(p) + '"><img loading="lazy" alt="' + E(s.ref) + ' 截图" src="' + E(asset(p)) + '"></a>').join('');
   const url = s.url ? '<a class="lnk" href="' + E(s.url) + '" target="_blank" rel="noopener">打开预览 ↗</a>' : '';
@@ -176,7 +187,7 @@ function stn(s) {
   return '<div class="stn ' + (s.verdict || '') + '"><div class="t num"><b>' + E(day) + '</b>' + E(time || '') + '</div><div class="d"></div><div>' +
     '<div class="k">' + E(s.kind) + '<small>' + E(s.who) + '</small></div><p>' + E(s.plain) + '</p>' +
     (s.decision ? '<div class="dec"><div class="y">' + E(s.decision.chose) + '</div>' + (s.decision.dropped || []).map(d => '<div class="n"><s>' + E(d.opt) + '</s>' + E(d.why) + '</div>').join('') + '</div>' : '') +
-    ev(s) + '</div><div class="acts"><span class="ref">' + s.ref + '</span><button data-r="' + s.ref + '" title="复制一句打回指令，补上你的意见发给 GM">复制打回</button><button data-raw="' + E(s.raw) + '" title="' + E(s.raw) + '">复制出处</button></div></div>';
+    cov(s) + ev(s) + '</div><div class="acts"><span class="ref">' + s.ref + '</span><button data-r="' + s.ref + '" title="复制一句打回指令，补上你的意见发给 GM">复制打回</button><button data-raw="' + E(s.raw) + '" title="' + E(s.raw) + '">复制出处</button></div></div>';
 }
 function card(t) {
   const v = U.view(t), rj = U.rejects(t), last = t.steps.length - 1;

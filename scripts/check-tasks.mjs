@@ -76,7 +76,7 @@ for (const { file: f, id, text } of entries) {
     }
   }
   if (!accSecs.length) warns.push({ file: f, msg: `${f}: 状态 done，但没有标题含「验收」的节（只核对带「证据」的勾选行，不阻断）` });
-  let pending = 0, empty = 0, deferred = 0;
+  let pending = 0, empty = 0, deferred = 0, badReuse = 0;
   const targets = new Set();
   for (const line of rows) {
     if (/已豁免/.test(line)) continue;
@@ -86,6 +86,13 @@ for (const { file: f, id, text } of entries) {
       if (to && cards[to[1]]) { deferred++; targets.add(to[1]); continue; }
       pending++;
     } else {
+      // 沿用（R9.5）：须写来源任务号与提交号，来源卡须存在
+      const reuse = line.match(/沿用（([^）]*)）?/);
+      if (reuse) {
+        const src = (reuse[1] || '').match(/([TM]-\d+)\s*@\s*([0-9a-f]{7,40})/i);
+        if (!src) { badReuse++; continue; }
+        if (!cards[src[1]]) { badReuse++; continue; }
+      }
       const ev = line.match(/证据[^｜|：:]*[：:](.*)$/);
       if (ev && ev[1].replace(/[`*\s。.、-]/g, "") === "") empty++;
     }
@@ -93,6 +100,7 @@ for (const { file: f, id, text } of entries) {
   if (deferred) warns.push({ file: f, msg: `${f}: ${deferred} 条验收为 未验证，已登记转向 ${[...targets].join("/")}（不阻断，核验后须更新证据）` });
   if (pending) errors.push({ file: f, msg: `${f}: done 但有 ${pending} 条验收仍为 未验证/实测失败（转 T-xxx 须目标卡存在，或写 已豁免（老板 日期 …））` });
   if (empty) errors.push({ file: f, msg: `${f}: done 但有 ${empty} 条验收证据为空` });
+  if (badReuse) errors.push({ file: f, msg: `${f}: done 但有 ${badReuse} 条「沿用」没写清来源，须写 沿用（T-XXX @ <提交号>，<原因>），且来源卡存在（R9.5）` });
 }
 
 // 看板合并行（如 `T-016..T-023`）展开成 id 列表，用于登记核对

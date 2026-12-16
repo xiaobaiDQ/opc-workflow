@@ -59,6 +59,10 @@ for (const t of db.tasks) {
     else if (s.plain.length > 120) problems.push(`${r} plain 超过 120 字，拆成两站或精简`);
     if (!s.raw) problems.push(`${r} 没写 raw（原文出处）`);
     if (s.decision && (!s.decision.chose || !Array.isArray(s.decision.dropped))) problems.push(`${r} decision 要写 { chose, dropped: [{ opt, why }] }`);
+    if (s.kind === '合并' && /^T-/.test(t.id)) {
+      const c = s.cover;
+      if (!c || !['ran', 'reused', 'none'].every(k => Array.isArray(c[k]))) problems.push(`${r} 合并站要写 cover: { ran: [...], reused: [...], none: [...] }（照抄任务卡覆盖小结，R9.5）`);
+    }
     if (s.url && !/^https?:\/\//.test(s.url)) problems.push(`${r} url 要写完整地址（http:// 或 https:// 开头），发出前先实测能打开`);
     if (s.shots !== undefined) {
       if (!Array.isArray(s.shots)) problems.push(`${r} shots 要写成数组：['tasks/reviews/assets/...png']`);
