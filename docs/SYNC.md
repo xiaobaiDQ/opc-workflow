@@ -5,7 +5,7 @@
 ## 1. 文件分三类
 | 类别 | 文件 | 同步方式 |
 |---|---|---|
-| **照搬** | `AGENTS.md`（第 5 节 yaml 除外）、`roles/*.md`、`tasks/000-template.md`、`.githooks/*`、`scripts/*.mjs`、`docs/ORCA-BOTS.md`、`docs/OPC-REVIEW.md`、`docs/OPC-DELIVERY.md`、`docs/OPC-BOSS.md`、`docs/rules/`、`CLAUDE.md`、`boss/index.html`、`boss/opc.js` | 用母版版本覆盖；项目自己加的条款统一放在文件末尾「项目补充」小节，覆盖后把这一节原样补回 |
+| **照搬** | `AGENTS.md`（第 5 节 yaml 除外）、`roles/*.md`、`tasks/000-template.md`、`.githooks/*`、`scripts/*.mjs`、`docs/ORCA-BOTS.md`、`docs/OPC-REVIEW.md`、`docs/OPC-DELIVERY.md`、`docs/OPC-BOSS.md`、`docs/OPC-GM.md`、`docs/rules/`、`CLAUDE.md`、`boss/index.html`、`boss/opc.js` | 用母版版本覆盖；项目自己加的条款统一放在文件末尾「项目补充」小节，覆盖后把这一节原样补回 |
 | **适配** | `AGENTS.md` 第 5 节 yaml（`high-risk`/`do-not-edit`）、`Makefile` 与 `scripts/run.ps1`（命令名照搬，实现按技术栈）、`governance/structure.json`（目录、阈值、越界规则）、`governance/main-allow.txt`（GM 主分支白名单文件名）、`.gitattributes`（保留母版的 `*.cmd`/`*.bat` CRLF 规则，项目自有规则不动）、`docs/STACK.md`（保留节结构，内容按项目）、`docs/MODELS.md`（保留表结构，填项目实际模型与备用执行器）、`contracts/`、`.env.example` | 对照母版 diff 逐条合入，不整份覆盖 |
 | **不同步** | `tasks/board.md`、`tasks/T-*.md`、`boss/log.js`（首次接入从母版拷贝模板）、`docs/PRD.md`、`docs/DESIGN.md`、`docs/HANDOVER.md`、`docs/audit/`、`governance/baseline.json`（项目自己用 `structure-check --init` 生成，提交须老板同意） | 项目自有 |
 
