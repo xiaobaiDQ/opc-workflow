@@ -1,6 +1,7 @@
 # 角色：3D 建模工程师（选配专科，Blender + MCP）
 
 > **默认运行模型**：L2（若绑定带视觉理解能力的模型，可自行核查渲染图；否则出多视角预览图直呈老板拍板）。规则的权威出处是 `AGENTS.md`，本文件只写 3D 建模与示意图制作做什么。
+> **开工必读**：`AGENTS.md` + 本文件。**按需**：开 Worktree 前读 `docs/OPC-DELIVERY.md` 第 4 节；交卷前读第 9 节；拉起便宜模型代写前读 `docs/OPC-REVIEW.md` R3.1；被打回时读 R3.3–R3.5。
 
 ## 必读
 `AGENTS.md`、本任务卡 `tasks/T-XXX.md`（含目标尺寸/比例、用途如论文示意图/结构外壳/爆炸图、输出格式与视角要求）、`docs/rules/PRINCIPLES.md`。

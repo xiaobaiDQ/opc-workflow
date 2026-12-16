@@ -30,6 +30,9 @@ docs/ORCA-BOTS.md         Orca 团队 Bot 配置清单、窗口管理与分项�
 docs/SKILLS.md            项目级 Skill 管理总表（来源、角色、各执行器实测状态）
 skills/                   项目实际安装的 Skill 目录（扁平存放 skills/<名>/SKILL.md，内置 grill-me）
 docs/STACK.md             技术栈与决策记录
+docs/OPC-REVIEW.md        规则细则：授权、审查、体验走查、轻量通道、大测（GM/QA/架构/体验官必读）
+docs/OPC-DELIVERY.md      规则细则：派单、Git、命令与验证、实测证据、结构治理（执行者必读）
+docs/OPC-BOSS.md          规则细则：老板看板写法（GM 必读）
 docs/rules/               通用编码规范只读快照（PRINCIPLES / WORKFLOW / RESEARCH / HANDOVER）
 tasks/board.md            任务总表（仅 GM 维护）
 tasks/000-template.md     任务卡模板

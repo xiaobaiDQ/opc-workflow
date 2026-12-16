@@ -1,4 +1,4 @@
-/* 老板看板 · 记录（仅 GM 在主分支追加；规则 AGENTS.md 第 9 节，写法 docs/OPC-REFERENCE.md R9.4）
+/* 老板看板 · 记录（仅 GM 在主分支追加；规则 AGENTS.md 第 9 节，写法 docs/OPC-BOSS.md R9.4）
  * 打开看板：双击 boss/index.html。index.html、opc.js 是母版文件，项目不改。
  * 只追加、不改旧行：写错了就追加一站 kind: '更正'。追加后跑 make boss-check。
  *

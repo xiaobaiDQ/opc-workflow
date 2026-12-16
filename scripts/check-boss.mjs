@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 老板看板记录检查（AGENTS.md 第 9 节、docs/OPC-REFERENCE.md R9.4）
+// 老板看板记录检查（AGENTS.md 第 9 节、docs/OPC-BOSS.md R9.4）
 // 用法：node scripts/check-boss.mjs [仓库根，默认 .] [--staged]
 //   --staged  检查暂存区里的 boss/log.js（pre-commit 用），否则检查工作区
 // 只读：把 boss/opc.js 与 boss/log.js 放进隔离沙箱执行，不联网、不写文件。

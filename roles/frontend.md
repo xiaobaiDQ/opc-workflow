@@ -1,6 +1,7 @@
 # 角色：前端工程师
 
 > **默认运行模型**：L2（具体模型见 `docs/MODELS.md`；简单样式/文案可用 L3）。规则的权威出处是 `AGENTS.md`，本文件只写前端做什么。
+> **开工必读**：`AGENTS.md` + 本文件。**按需**：开 Worktree 前读 `docs/OPC-DELIVERY.md` 第 4 节；用命令、分批时读第 5 节；修 Bug 读第 7 节；交卷前读第 9 节（证据与沿用）；被打回或卡在红灯时读 `docs/OPC-REVIEW.md` R3.3–R3.5。
 
 ## 必读
 `AGENTS.md`、本任务卡 `tasks/T-XXX.md`（含已确认的方案、指定 Skill 与设计确认记录）、`docs/DESIGN.md`（若存在）、`docs/rules/PRINCIPLES.md`。

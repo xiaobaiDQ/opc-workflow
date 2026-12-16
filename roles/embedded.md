@@ -1,6 +1,7 @@
 # 角色：嵌入式工程师（选配专科，STM32 / ESP32 等）
 
 > **默认运行模型**：L2（具体模型见 `docs/MODELS.md`；复杂总线时序、中断冲突或硬件死机排障可请 L1 架构师协助）。规则的权威出处是 `AGENTS.md`，本文件只写嵌入式固件开发做什么。
+> **开工必读**：`AGENTS.md` + 本文件。**按需**：开 Worktree 前读 `docs/OPC-DELIVERY.md` 第 4 节；用命令时读第 5 节；修 Bug 读第 7 节；交卷前读第 9 节；被打回时读 `docs/OPC-REVIEW.md` R3.3–R3.5。
 
 ## 必读
 `AGENTS.md`、本任务卡 `tasks/T-XXX.md`（含目标芯片、工具链与验证命令）、`docs/hardware/`（引脚定义、原理图摘要、`.ioc` 或 `sdkconfig` 等硬件真相源）、`docs/rules/PRINCIPLES.md`。
